@@ -1,0 +1,347 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using Forms = System.Windows.Forms;
+
+namespace MoodBuddy
+{
+    public partial class PetWindow : Window
+    {
+        Settings settings = Settings.Load();
+        string mood = Moods.Fallback;
+        bool shown;              // 目前是否顯示（動畫目標）
+        bool hiddenByUser;       // 右鍵「先隱藏」：下一個表情再出來
+        bool appMatches = true;  // 前景 app 符不符合規則
+        long lastMoodTime;
+        bool talkOpen;
+        DateTime talkUntil;
+
+        readonly DispatcherTimer fgTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
+        readonly DispatcherTimer moodPoll = new() { Interval = TimeSpan.FromSeconds(1) };
+        readonly DispatcherTimer talkTimer = new() { Interval = TimeSpan.FromMilliseconds(170) };
+        readonly DispatcherTimer calmTimer = new();
+        FileSystemWatcher? watcher;
+        Forms.NotifyIcon? tray;
+        SettingsWindow? settingsWin;
+        readonly Dictionary<string, BitmapImage?> cache = new();
+
+        public PetWindow()
+        {
+            InitializeComponent();
+            SourceInitialized += (_, _) => MakeToolWindow();
+            SizeChanged += (_, _) => PlaceWindow();
+            Root.MouseLeftButtonDown += OnLeftDown;
+            Root.ContextMenuOpening += (_, _) => MenuMood.Header = "目前表情：" + mood;
+
+            fgTimer.Tick += (_, _) => CheckForeground();
+            moodPoll.Tick += (_, _) => CheckMoodFile();
+            talkTimer.Tick += (_, _) => TalkTick();
+            calmTimer.Tick += (_, _) => { calmTimer.Stop(); SetMood(Moods.Fallback, false); };
+
+            // 開啟時接著上次的表情（太舊的就用平常）
+            var last = MoodMessage.Read();
+            if (last != null) lastMoodTime = last.Time;
+            SetMood(Moods.Fallback, false);
+
+            Loaded += (_, _) =>
+            {
+                StartWatching();
+                SetupTray();
+                fgTimer.Start();
+                moodPoll.Start();
+                CheckForeground();
+            };
+            Closed += (_, _) => { tray?.Dispose(); watcher?.Dispose(); };
+        }
+
+        // ---------- 視窗外觀 ----------
+
+        const int GWL_EXSTYLE = -20, WS_EX_TOOLWINDOW = 0x80, WS_EX_NOACTIVATE = 0x08000000;
+        [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int i);
+        [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr h, int i, int v);
+        [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+        [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder sb, int max);
+
+        // 不出現在 Alt+Tab、點它也不會搶走焦點
+        void MakeToolWindow()
+        {
+            var h = new WindowInteropHelper(this).Handle;
+            SetWindowLong(h, GWL_EXSTYLE, GetWindowLong(h, GWL_EXSTYLE) | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE);
+        }
+
+        // 基準點：螢幕工作區（不含工作列）右下角；X＝離右邊、Y＝離下面
+        void PlaceWindow()
+        {
+            var wa = SystemParameters.WorkArea;
+            double w = ActualWidth > 0 ? ActualWidth : settings.Size, h = ActualHeight > 0 ? ActualHeight : settings.Size;
+            var x = Math.Clamp(settings.X, -w + 40, wa.Width - 40);
+            var y = Math.Clamp(settings.Y, -h + 40, wa.Height - 40);
+            Left = wa.Right - x - w;
+            Top = wa.Bottom - y - h;
+            WriteState();
+        }
+
+        public void ApplySettings(Settings s)
+        {
+            settings = s;
+            cache.Clear();
+            ShowImage(mood, talkOpen);
+            PlaceWindow();
+            if (!settings.Talk) StopTalking();
+            CheckForeground();
+        }
+
+        public Settings CurrentSettings => settings;
+        /// <summary>最近一個不是自己的前景視窗（設定頁顯示，方便加規則）。</summary>
+        public (string Process, string Title) LastForeground { get; private set; } = ("", "");
+
+        // ---------- 表情 ----------
+
+        string ImagesDir => Path.Combine(AppContext.BaseDirectory, "images");
+
+        BitmapImage? LoadImage(string name)
+        {
+            var key = name + "@" + settings.Size;
+            if (cache.TryGetValue(key, out var bmp)) return bmp;
+            var f = Path.Combine(ImagesDir, name + ".png");
+            bmp = null;
+            if (File.Exists(f))
+            {
+                try
+                {
+                    bmp = new BitmapImage();
+                    bmp.BeginInit();
+                    bmp.CacheOption = BitmapCacheOption.OnLoad;
+                    bmp.DecodePixelWidth = (int)Math.Max(64, settings.Size * 2); // 高解析螢幕也清楚
+                    bmp.UriSource = new Uri(f);
+                    bmp.EndInit();
+                    bmp.Freeze();
+                }
+                catch { bmp = null; }
+            }
+            cache[key] = bmp;
+            return bmp;
+        }
+
+        void ShowImage(string name, bool open)
+        {
+            var img = (open ? LoadImage(name + "_open") : null) ?? LoadImage(name) ?? LoadImage(Moods.Fallback);
+            if (img != null)
+            {
+                Img.Source = img;
+                Img.Width = settings.Size;
+                Img.Visibility = Visibility.Visible;
+                Placeholder.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                Img.Visibility = Visibility.Collapsed;
+                Placeholder.Visibility = Visibility.Visible;
+                Placeholder.Width = settings.Size;
+                PlaceholderText.Text = "{{" + name + "}}";
+            }
+        }
+
+        void SetMood(string name, bool reply)
+        {
+            mood = Moods.Normalize(name);
+            StopTalking();
+            ShowImage(mood, false);
+            // 剛回覆完：說話動畫一下，之後過一陣子回到平常
+            if (reply && settings.Talk && LoadImage(mood + "_open") != null)
+            {
+                talkUntil = DateTime.Now.AddMilliseconds(1800);
+                talkTimer.Start();
+            }
+            calmTimer.Stop();
+            if (mood != Moods.Fallback && mood != Moods.Working && settings.CalmSec > 0)
+            {
+                calmTimer.Interval = TimeSpan.FromSeconds(settings.CalmSec);
+                calmTimer.Start();
+            }
+            WriteState();
+        }
+
+        void TalkTick()
+        {
+            if (DateTime.Now >= talkUntil) { StopTalking(); return; }
+            talkOpen = !talkOpen;
+            ShowImage(mood, talkOpen);
+        }
+
+        void StopTalking()
+        {
+            talkTimer.Stop();
+            if (talkOpen) { talkOpen = false; ShowImage(mood, false); }
+        }
+
+        // ---------- 收 hook 傳來的表情 ----------
+
+        void StartWatching()
+        {
+            try
+            {
+                watcher = new FileSystemWatcher(Paths.DataDir, "mood.json") { NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName };
+                FileSystemEventHandler h = (_, _) => Dispatcher.BeginInvoke(CheckMoodFile);
+                watcher.Changed += h; watcher.Created += h;
+                watcher.Renamed += (_, _) => Dispatcher.BeginInvoke(CheckMoodFile);
+                watcher.EnableRaisingEvents = true;
+            }
+            catch { /* 沒有 watcher 也有每秒輪詢 */ }
+        }
+
+        void CheckMoodFile()
+        {
+            var m = MoodMessage.Read();
+            if (m == null || m.Time <= lastMoodTime) return;
+            lastMoodTime = m.Time;
+            hiddenByUser = false;
+            SetMood(m.Mood, m.Reply);
+            UpdateVisibility();
+        }
+
+        // ---------- 只在特定 app 顯示 ----------
+
+        void CheckForeground()
+        {
+            if (!settings.OnlyInApps) { appMatches = true; UpdateVisibility(); return; }
+            var h = GetForegroundWindow();
+            if (h == IntPtr.Zero) return;
+            GetWindowThreadProcessId(h, out var pid);
+            if (pid == Environment.ProcessId) return; // 點到桌寵自己或設定視窗：維持原狀
+            string name = "";
+            try { using var p = Process.GetProcessById((int)pid); name = p.ProcessName; } catch { }
+            var sb = new StringBuilder(512);
+            GetWindowText(h, sb, sb.Capacity);
+            LastForeground = (name, sb.ToString());
+            appMatches = AppFilter.Matches(settings, name, sb.ToString());
+            UpdateVisibility();
+        }
+
+        void UpdateVisibility()
+        {
+            var want = appMatches && !hiddenByUser;
+            if (want == shown) return;
+            shown = want;
+            // 從右下角浮出來／縮回去
+            var dur = new Duration(TimeSpan.FromMilliseconds(want ? 600 : 400));
+            var ease = new CubicEase { EasingMode = want ? EasingMode.EaseOut : EasingMode.EaseIn };
+            BeginAnimation(OpacityProperty, new DoubleAnimation(want ? 1 : 0, dur) { EasingFunction = ease });
+            Slide.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, new DoubleAnimation(want ? 0 : 40, dur) { EasingFunction = ease });
+            Root.IsHitTestVisible = want;
+            WriteState();
+        }
+
+        // ---------- 滑鼠 ----------
+
+        void OnLeftDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ClickCount == 2) { DoDoubleClick(); return; }
+            try { DragMove(); } catch { return; }
+            // 放開後記住位置（以右下角為基準）
+            var wa = SystemParameters.WorkArea;
+            settings.X = Math.Round(wa.Right - (Left + ActualWidth));
+            settings.Y = Math.Round(wa.Bottom - (Top + ActualHeight));
+            settings.PositionSaved = true;
+            settings.Save();
+            settingsWin?.RefreshPosition(settings);
+            WriteState();
+        }
+
+        void DoDoubleClick()
+        {
+            try
+            {
+                switch (settings.DoubleClickAction)
+                {
+                    case "url":
+                        if (string.IsNullOrWhiteSpace(settings.DoubleClickUrl)) return;
+                        if (!string.IsNullOrWhiteSpace(settings.Browser))
+                        {
+                            try { Process.Start(new ProcessStartInfo(settings.Browser, settings.DoubleClickUrl) { UseShellExecute = true }); return; }
+                            catch { /* 找不到指定的瀏覽器 → 用預設瀏覽器 */ }
+                        }
+                        Process.Start(new ProcessStartInfo(settings.DoubleClickUrl) { UseShellExecute = true });
+                        break;
+                    case "run":
+                        if (!string.IsNullOrWhiteSpace(settings.DoubleClickRun))
+                            Process.Start(new ProcessStartInfo(settings.DoubleClickRun) { UseShellExecute = true });
+                        break;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("點兩下的動作沒辦法執行：\n" + ex.Message, "表情小助手");
+            }
+        }
+
+        // ---------- 選單 ----------
+
+        void OnSettings(object? sender, RoutedEventArgs? e) => OpenSettings();
+
+        public void OpenSettings()
+        {
+            if (settingsWin == null)
+            {
+                settingsWin = new SettingsWindow(this);
+                settingsWin.Closed += (_, _) => settingsWin = null;
+                settingsWin.Show();
+            }
+            settingsWin.Activate();
+        }
+
+        public void ResetPosition()
+        {
+            settings.X = 24; settings.Y = 24; settings.PositionSaved = false;
+            settings.Save();
+            PlaceWindow();
+            settingsWin?.RefreshPosition(settings);
+        }
+
+        void OnResetPos(object sender, RoutedEventArgs e) => ResetPosition();
+        void OnHide(object sender, RoutedEventArgs e) { hiddenByUser = true; UpdateVisibility(); }
+        void OnExit(object sender, RoutedEventArgs e) => Application.Current.Shutdown();
+
+        void SetupTray()
+        {
+            System.Drawing.Icon? icon = null;
+            try
+            {
+                var s = Application.GetResourceStream(new Uri("pack://application:,,,/app.ico"))?.Stream;
+                if (s != null) icon = new System.Drawing.Icon(s);
+            }
+            catch { }
+            tray = new Forms.NotifyIcon { Icon = icon ?? System.Drawing.SystemIcons.Application, Text = "表情小助手", Visible = true };
+            var menu = new Forms.ContextMenuStrip();
+            menu.Items.Add("顯示", null, (_, _) => Dispatcher.Invoke(() => { hiddenByUser = false; appMatches = true; UpdateVisibility(); }));
+            menu.Items.Add("設定…", null, (_, _) => Dispatcher.Invoke(OpenSettings));
+            menu.Items.Add("回到右下角", null, (_, _) => Dispatcher.Invoke(ResetPosition));
+            menu.Items.Add(new Forms.ToolStripSeparator());
+            menu.Items.Add("結束", null, (_, _) => Dispatcher.Invoke(() => Application.Current.Shutdown()));
+            tray.ContextMenuStrip = menu;
+            tray.DoubleClick += (_, _) => Dispatcher.Invoke(OpenSettings);
+        }
+
+        // 給測試和除錯看的狀態（不含任何對話內容）
+        void WriteState()
+        {
+            try
+            {
+                var st = new { mood, shown, hiddenByUser, appMatches, talking = talkTimer.IsEnabled, x = settings.X, y = settings.Y, size = settings.Size, left = Left, top = Top, width = ActualWidth, height = ActualHeight, waWidth = SystemParameters.WorkArea.Width };
+                File.WriteAllText(Paths.StateFile, JsonSerializer.Serialize(st), new UTF8Encoding(false));
+            }
+            catch { }
+        }
+    }
+}

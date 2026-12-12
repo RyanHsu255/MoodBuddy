@@ -1,0 +1,99 @@
+<Window x:Class="MoodBuddy.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="表情小助手 設定" Width="560" SizeToContent="Height" ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen" FontFamily="Microsoft JhengHei UI" FontSize="13" Background="#FAFAFA">
+  <Window.Resources>
+    <Style TargetType="GroupBox"><Setter Property="Margin" Value="0,0,0,10"/><Setter Property="Padding" Value="8"/></Style>
+    <Style TargetType="TextBox"><Setter Property="Padding" Value="3,2"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+    <Style x:Key="Hint" TargetType="TextBlock"><Setter Property="Foreground" Value="#777"/><Setter Property="FontSize" Value="12"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,4,0,0"/></Style>
+  </Window.Resources>
+  <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="820">
+  <StackPanel Margin="14">
+
+    <GroupBox Header="外觀與位置">
+      <StackPanel>
+        <DockPanel Margin="0,0,0,6">
+          <TextBlock Text="大小" Width="90" VerticalAlignment="Center"/>
+          <TextBlock x:Name="SizeOut" DockPanel.Dock="Right" Width="60" TextAlignment="Right" VerticalAlignment="Center"/>
+          <Slider x:Name="SizeSlider" Minimum="60" Maximum="480" TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="OnChanged"/>
+        </DockPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+          <TextBlock Text="位置" Width="90" VerticalAlignment="Center"/>
+          <TextBlock Text="X" VerticalAlignment="Center" Margin="0,0,4,0"/>
+          <TextBox x:Name="PosX" Width="60" TextChanged="OnChanged"/>
+          <TextBlock Text="Y" VerticalAlignment="Center" Margin="12,0,4,0"/>
+          <TextBox x:Name="PosY" Width="60" TextChanged="OnChanged"/>
+          <TextBlock Text="px" VerticalAlignment="Center" Margin="4,0,12,0"/>
+          <Button Content="回到右下角" Padding="8,2" Click="OnResetPos"/>
+        </StackPanel>
+        <TextBlock Style="{StaticResource Hint}" x:Name="PosNote"/>
+        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+          <TextBlock Text="回到平常" Width="90" VerticalAlignment="Center"/>
+          <TextBox x:Name="CalmSec" Width="60" TextChanged="OnChanged"/>
+          <TextBlock Text="秒後（換表情後過多久回到「平常」，0＝不回）" VerticalAlignment="Center" Margin="6,0,0,0"/>
+        </StackPanel>
+        <CheckBox x:Name="Talk" Content="回覆時嘴巴一開一合（有 __open 圖的表情才有）" Margin="0,8,0,0" Checked="OnChanged" Unchecked="OnChanged"/>
+      </StackPanel>
+    </GroupBox>
+
+    <GroupBox Header="左鍵點兩下">
+      <StackPanel>
+        <RadioButton x:Name="ActUrl" GroupName="act" Content="開網址" Checked="OnChanged"/>
+        <Grid Margin="20,4,0,6">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="70"/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="4"/><RowDefinition/></Grid.RowDefinitions>
+          <TextBlock Text="網址" VerticalAlignment="Center"/>
+          <TextBox x:Name="Url" Grid.Column="1" TextChanged="OnChanged"/>
+          <TextBlock Text="瀏覽器" Grid.Row="2" VerticalAlignment="Center"/>
+          <TextBox x:Name="Browser" Grid.Row="2" Grid.Column="1" TextChanged="OnChanged" ToolTip="chrome、msedge、firefox，或瀏覽器完整路徑；空白＝系統預設瀏覽器"/>
+        </Grid>
+        <RadioButton x:Name="ActRun" GroupName="act" Content="執行程式或檔案（.exe、.bat、捷徑…）" Checked="OnChanged"/>
+        <DockPanel Margin="20,4,0,6">
+          <Button DockPanel.Dock="Right" Content="瀏覽…" Padding="8,2" Margin="6,0,0,0" Click="OnBrowseRun"/>
+          <TextBox x:Name="RunPath" TextChanged="OnChanged"/>
+        </DockPanel>
+        <RadioButton x:Name="ActNone" GroupName="act" Content="不做事" Checked="OnChanged"/>
+        <TextBlock Style="{StaticResource Hint}" Text="預設：用 Chrome 開 Claude Duet（https://claude.ai/messages）。"/>
+      </StackPanel>
+    </GroupBox>
+
+    <GroupBox Header="在哪裡顯示">
+      <StackPanel>
+        <CheckBox x:Name="OnlyInApps" Content="只在特定 app 是前景視窗時顯示" Checked="OnChanged" Unchecked="OnChanged"/>
+        <Grid Margin="20,6,0,0">
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <StackPanel>
+            <TextBlock Text="程式名稱（一行一個）"/>
+            <TextBox x:Name="Procs" Height="70" AcceptsReturn="True" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" TextChanged="OnChanged"/>
+          </StackPanel>
+          <StackPanel Grid.Column="2">
+            <TextBlock Text="視窗標題含有（一行一個）"/>
+            <TextBox x:Name="Titles" Height="70" AcceptsReturn="True" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" TextChanged="OnChanged"/>
+          </StackPanel>
+        </Grid>
+        <TextBlock Style="{StaticResource Hint}" Margin="20,4,0,0" Text="任何一條符合就顯示。預設：Claude App（程式名稱 claude），或標題含「Claude」的視窗（例如 Chrome 開 claude.ai）。終端機跑 Claude Code 可以加 WindowsTerminal。"/>
+        <TextBlock Style="{StaticResource Hint}" Margin="20,2,0,0" x:Name="LastFg"/>
+      </StackPanel>
+    </GroupBox>
+
+    <GroupBox Header="Claude Code 連動（CLI 和 App 的 Code 分頁）">
+      <StackPanel>
+        <TextBlock x:Name="HookStatus" TextWrapping="Wrap"/>
+        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+          <Button x:Name="InstallBtn" Content="安裝到 Claude Code" Padding="10,3" Click="OnInstallHook"/>
+          <Button x:Name="UninstallBtn" Content="移除" Padding="10,3" Margin="8,0,0,0" Click="OnUninstallHook"/>
+          <Button Content="複製提示詞" Padding="10,3" Margin="8,0,0,0" Click="OnCopyPrompt"/>
+        </StackPanel>
+        <CheckBox x:Name="AutoStart" Content="Claude Code 開始工作時，桌寵沒開就自動打開" Margin="0,8,0,0" Checked="OnChanged" Unchecked="OnChanged"/>
+        <TextBlock Style="{StaticResource Hint}" Text="安裝會在 ~/.claude/settings.json 加三個 hook（送出問題→工作中、回覆完→回覆裡的 {{表情}}、等你決定→等你拍板），原本的設定不動，改之前會先備份成 settings.json.moodbuddy-backup。「複製提示詞」是叫 Claude 在回覆最後加表情標籤的一段話，貼到 CLAUDE.md 或 Claude 的個人偏好裡。"/>
+      </StackPanel>
+    </GroupBox>
+
+    <DockPanel>
+      <Button DockPanel.Dock="Right" Content="關閉" Padding="16,4" Click="OnClose" IsCancel="True"/>
+      <TextBlock Style="{StaticResource Hint}" VerticalAlignment="Center" Text="改了就馬上生效，不用按儲存。"/>
+    </DockPanel>
+  </StackPanel>
+  </ScrollViewer>
+</Window>

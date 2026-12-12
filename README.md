@@ -1,6 +1,8 @@
 # 表情小助手 MoodBuddy
 
-**Chrome／Firefox 擴充功能 · Chrome / Firefox extension**
+**Chrome／Firefox 擴充功能 ＋ Windows 桌寵 · Chrome / Firefox extension + Windows desktop pet**
+
+> 📖 **[教學 · Tutorial](docs/tutorial.md)**
 
 頁面上出現 `{{得意}}` 這類表情標籤時，右下角的角色就換成那個表情。文字還在一個字一個字出來時，嘴巴會一開一合。
 很適合搭配 AI 聊天網頁：叫 AI 在每則回覆最後加一個表情標籤，角色就會跟著換表情。
@@ -56,6 +58,27 @@ After changing code or images, click reload (↻) in `chrome://extensions`, then
 | 隱藏 Hide | 滑鼠移上去右上角有 ×。 | Hover to show the × button. |
 | 工具列小視窗 Popup | 總開關、大小（即時變化）、這個網站要不要顯示、解除網址鎖定。 | On/off, size (live), per-site toggle, unlock this URL. |
 | 設定頁 Options | 網站清單、預設是否顯示、已鎖定網址、說話動畫、位置、回到平常秒數。 | Site list, default on/off, locked URLs, talking animation, position, calm-down seconds. |
+
+---
+
+## Windows 桌寵（Claude Code 用）· Windows desktop pet (for Claude Code)
+
+瀏覽器外掛管網頁；Claude Code（CLI、Claude App 的 Code 分頁）沒有網頁可讀，所以另外做了一個 Windows 桌寵（`windows/`，C# / WPF）。它用 Claude Code 的 hook 拿到回覆裡的 `{{表情}}`，角色浮在螢幕右下角。
+The extension covers web pages. Claude Code (CLI, the Code tab in the Claude app) has no page to read, so there is also a Windows desktop pet (`windows/`, C# / WPF). It gets the reply's `{{mood}}` through Claude Code hooks and floats at the bottom-right of the screen.
+
+- 右鍵 →「設定…」：大小、位置（X／Y，基準點右下角）、**左鍵點兩下做什麼**（預設用 Chrome 開 claude.ai）、**只在特定 app 顯示**（預設 Claude）、一鍵安裝／移除 Claude Code hook。
+  Right-click → Settings: size, position (X/Y from the bottom-right), **double-click action** (default: open claude.ai in Chrome), **show only in certain apps** (default: Claude), one-click install/remove of the Claude Code hooks.
+- 送出問題 → 工作中；回覆完 → 回覆裡的表情；等你決定 → 等你拍板。
+  Prompt sent → working; reply done → the reply's mood; waiting for you → 等你拍板 (your call).
+- 不連網，只存表情名稱。· No network access; only the mood name is stored.
+
+詳細步驟見 **[教學 · Tutorial](docs/tutorial.md)**。
+Step-by-step: **[Tutorial](docs/tutorial.md)**.
+
+```powershell
+dotnet build windows/MoodBuddy.Desktop -c Release                     # 建置 · build（.NET 8 SDK）
+dotnet run --project windows/MoodBuddy.Tests -- <MoodBuddy.exe 路徑>  # 測試 · tests
+```
 
 ---
 

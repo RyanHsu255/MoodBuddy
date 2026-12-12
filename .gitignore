@@ -6,3 +6,5 @@ test/.tmp-firefox/
 .stfolder/
 .stignore
 desktop/
+*.lnk
+Claude Duet.bat
