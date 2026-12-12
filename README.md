@@ -14,6 +14,14 @@ Made for AI chat pages: ask the AI to end each reply with a mood tag, and the ch
 
 ---
 
+## 我的用法 · How I use it
+
+我搭配 **Claude Duet** 使用（在 Chrome 開 claude.ai 跟 Claude 聊天）。Claude 本身沒有桌寵模式，所以我做了這個：在 Claude 的設定（個人偏好）裡寫好「每則回覆最後加一個表情標籤」，回覆時右下角的角色就會跟著換表情，聊天比較有溫度。
+
+I use it with **Claude Duet** (chatting with Claude on claude.ai in Chrome). Claude has no built-in desktop-pet mode, so I made one: I put "end every reply with a mood tag" in Claude's personal preferences, and the character in the corner reacts to each reply.
+
+---
+
 ## 安裝 · Install
 
 ### Chrome
