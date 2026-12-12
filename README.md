@@ -1,89 +1,107 @@
-# 表情小助手 MoodBuddy（Chrome／Firefox 擴充功能）
+# 表情小助手 MoodBuddy
 
-> A tiny browser extension: when a page shows a mood tag like `{{得意}}`, a character in the bottom-right corner changes to that expression. Made for AI chat pages, where the assistant can end a reply with a mood tag. Reads only text already on screen, makes no network requests, stores no page text.
+**Chrome／Firefox 擴充功能 · Chrome / Firefox extension**
 
-頁面上出現 `{{得意}}` 這類表情標籤時，右下角的角色圖就換成那個表情。
-文字還在一個字一個字出來的時候，嘴巴會一開一合（用 `<表情>_open.png`）。
+頁面上出現 `{{得意}}` 這類表情標籤時，右下角的角色就換成那個表情。文字還在一個字一個字出來時，嘴巴會一開一合。
+很適合搭配 AI 聊天網頁：叫 AI 在每則回覆最後加一個表情標籤，角色就會跟著換表情。
 
-很適合搭配 AI 聊天網頁：叫 AI 在每則回覆最後加一個表情標籤（例如「回覆最後加上 `{{開心}}` 這類標籤，表示你的心情」），角色就會跟著換表情。
+When a page shows a mood tag like `{{得意}}`, the character in the bottom-right corner switches to that expression. While text is still streaming in, its mouth moves.
+Made for AI chat pages: ask the AI to end each reply with a mood tag, and the character reacts.
 
-## 安裝
+> 提示詞範例 · Prompt example：
+> 「每則回覆的最後一行加上一個表情標籤，例如 `{{開心}}`，可用的有：平常、傲嬌哼、得意、生氣、害羞、驚訝、擔心提醒、開心、無奈、工作中、送達收件、等你拍板、出包了。」
+> "End every reply with one mood tag on its own line, e.g. `{{開心}}`. Available: 平常、傲嬌哼、得意、生氣、害羞、驚訝、擔心提醒、開心、無奈、工作中、送達收件、等你拍板、出包了."
 
-### Chrome（載入未封裝項目）
+---
 
-1. 下載這個 repo（綠色 Code 按鈕 → Download ZIP，解壓縮），或到 Releases 下載 Chrome 版 zip 解壓縮
-2. Chrome 網址列輸入 `chrome://extensions`
-3. 右上角打開「**開發人員模式**」
-4. 按「**載入未封裝項目**」，選 `extension` 資料夾
-5. 建議按工具列的拼圖圖示，把「表情小助手」釘選出來
+## 安裝 · Install
 
-改過程式或換過圖之後，回 `chrome://extensions` 按這個擴充功能的「重新載入」(↻)，再重新整理網頁。
+### Chrome
+
+1. 下載這個 repo（Code → Download ZIP 後解壓縮），或到 [Releases](../../releases) 下載 Chrome 版 zip 解壓縮
+   Download this repo (Code → Download ZIP, then unzip), or get the Chrome zip from [Releases](../../releases)
+2. 網址列輸入 `chrome://extensions` · Open `chrome://extensions`
+3. 右上角打開「開發人員模式」· Turn on **Developer mode** (top right)
+4. 按「載入未封裝項目」，選 `extension` 資料夾 · Click **Load unpacked** and pick the `extension` folder
+5. 建議把「表情小助手」釘選到工具列 · Pin it to the toolbar (puzzle icon)
+
+改過程式或換過圖之後，在 `chrome://extensions` 按重新載入 (↻)，再重新整理網頁。
+After changing code or images, click reload (↻) in `chrome://extensions`, then refresh the page.
 
 ### Firefox
 
-- 上架到 Firefox 附加元件網站（addons.mozilla.org）後，直接從那裡安裝即可，會自動更新。
-- 自己從原始碼試：先產生 Firefox 版（見下面），網址列輸入 `about:debugging#/runtime/this-firefox` →「**載入暫用附加元件…**」→ 選 `firefox\manifest.json`。這種方式關掉 Firefox 就會被移除。
+- 上架 addons.mozilla.org 後直接從那裡安裝（會自動更新）。
+  Once listed on addons.mozilla.org, install from there (auto-updates).
+- 從原始碼試用：先產生 Firefox 版（見下方），到 `about:debugging#/runtime/this-firefox` →「載入暫用附加元件」→ 選 `firefox/manifest.json`。關掉 Firefox 就會被移除。
+  To try from source: build the Firefox version (below), open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → pick `firefox/manifest.json`. It is removed when Firefox closes.
 
-## Firefox 版怎麼來的
+---
 
-程式只寫在 `extension\`（Chrome 版）。`firefox\` 是用腳本從它產生的，只改 manifest.json 裡 Firefox 要的地方（附加元件 ID、設定頁寫法、拿掉 Chrome 專用的 use_dynamic_url）。**不要直接改 `firefox\` 裡的檔案**，下次產生會被蓋掉。
+## 怎麼用 · How it works
 
-```powershell
-node tools\build-firefox.mjs          # 產生 firefox\
-node tools\build-firefox.mjs --zip    # 另外打包成 dist\moodbuddy-firefox-<版本>.zip（送 Mozilla 簽署用）
-```
+| | 中文 | English |
+|---|---|---|
+| 表情 Mood | 頁面上最新出現的 `{{名稱}}` 決定表情；不認識的名稱或缺圖時用「平常」。輸入框裡你自己打的字不算。 | The newest `{{name}}` on the page sets the mood. Unknown names or missing images fall back to 平常 (neutral). Text you are typing in input boxes is ignored. |
+| 回到平常 Calm down | 文字停下來 30 秒後回到「平常」（角色不消失）；秒數可在設定頁改，0＝不回。 | 30 s after the text stops changing, it returns to 平常 (the character stays). Adjustable in Options; 0 = never. |
+| 網址鎖定 URL lock | 某個網址第一次出現標籤時，角色從右下角浮出來（附小星星），並記住這個網址；之後在這個網址角色一直都在。沒出現過標籤的網址不顯示。 | The first time a URL shows a tag, the character floats in (with sparkles) and the URL is remembered; it then always shows there. URLs that never had a tag show nothing. |
+| 位置 Position | 預設在視窗右下角。拖曳後放開就記住。基準點是右下角：X＝離右邊、Y＝離下面；設定頁可以看和改 X、Y。 | Starts at the bottom-right of the window. Drag to move; it is remembered on release. Origin is bottom-right: X = distance from the right edge, Y = from the bottom. View or edit X/Y in Options. |
+| 隱藏 Hide | 滑鼠移上去右上角有 ×。 | Hover to show the × button. |
+| 工具列小視窗 Popup | 總開關、大小（即時變化）、這個網站要不要顯示、解除網址鎖定。 | On/off, size (live), per-site toggle, unlock this URL. |
+| 設定頁 Options | 網站清單、預設是否顯示、已鎖定網址、說話動畫、位置、回到平常秒數。 | Site list, default on/off, locked URLs, talking animation, position, calm-down seconds. |
 
-跑 Chrome 測試時也會自動先產生一次，所以改完 Chrome 版、跑過測試，Firefox 版就跟著更新了。
+---
 
-## 圖片
+## 圖片 · Images
 
-放在 `extension\images\`，**透明背景（去背）的 PNG**。內附的角色圖是用 ChatGPT 生成的，可以換成你自己的角色。
+放在 `extension/images/`，**透明背景 PNG**。內附角色圖是用 ChatGPT 生成的，可以換成你自己的角色。
+Put **transparent PNGs** in `extension/images/`. The bundled character was generated with ChatGPT; replace it with your own if you like.
 
-| 檔名 | 用途 |
+| 檔名 File | 用途 Use |
 |---|---|
-| `<表情>.png` | 一般（閉嘴） |
-| `<表情>_open.png` | 張嘴。文字還在出來時跟閉嘴輪流換；沒有這張就不動 |
+| `<表情>.png` | 一般（閉嘴）· Normal (mouth closed) |
+| `<表情>_open.png` | 張嘴，說話時輪流換；沒有就不動 · Mouth open, alternated while talking; optional |
 
-表情名稱：平常、傲嬌哼、得意、生氣、害羞、驚訝、擔心提醒、開心、無奈、工作中、送達收件、等你拍板、出包了
+表情名稱 · Mood names：平常、傲嬌哼、得意、生氣、害羞、驚訝、擔心提醒、開心、無奈、工作中、送達收件、等你拍板、出包了
 
-內附的圖：13 個表情都有閉嘴圖；害羞、驚訝、開心、等你拍板沒有 `_open`（說話時嘴巴不動）。設定頁下方會列出每個表情有沒有圖。
+（neutral, tsundere-hmph, smug, angry, shy, surprised, worried-reminder, happy, helpless, working, delivered, your-call, oops）
 
-## 怎麼用
+---
 
-- 頁面上最新出現的 `{{名稱}}` 決定表情。不認識的名稱、或缺圖時，用「平常」。
-- 輸入框、可編輯區（你自己正在打的字）裡的標籤不算。
-- **回到平常**：換成某個表情後，頁面文字停下來 30 秒就回到「平常」（角色不會消失）。文字還在出來時會一直重新計時，不會講到一半變回去。秒數在設定頁改（0＝不回）。
-- **網址鎖定**：某個網址第一次出現 `{{…}}` 標籤時，角色從右下角慢慢浮出來，並記住這個網址。之後打開這個網址角色就一直在，不會自己消失（頁面上沒標籤時顯示「平常」）。沒出現過標籤的網址不會出現角色。
-  - 網址只看到路徑為止（`?` 和 `#` 後面不算）。聊天網站換對話（網址變了但沒重新載入）也會跟著判斷。
-  - 浮出來時右下角會冒幾顆小星星閃一下就消失（只有出場那次）。
-  - 工具列小視窗可以「解除這個網址的鎖定」；設定頁可以看鎖了幾個、全部清除。
-- **位置**：第一次出現在瀏覽器視窗右下角。拖曳圖片可以移動，放開就記住（所有網站共用）。基準點是視窗右下角：X＝離右邊多遠、Y＝離下面多遠，視窗縮放後還是貼著右下角那一側。設定頁看得到上次存的 X、Y，可以直接改數字；工具列小視窗也會顯示。「把位置放回右下角」回到預設的 24、24。
-- 滑鼠移上去右上角有 × 可以隱藏（這個分頁重新整理前不顯示，或從工具列小視窗按「重新顯示」）。
-- 工具列小視窗：總開關、大小（拖滑桿即時變化）、這個網站要不要顯示。
-- 設定頁（小視窗下方連結，或擴充功能的「選項」）：網站清單、不在清單裡的網站要不要顯示、已鎖定網址、說話動畫開關、位置、回到平常的秒數。
+## 安全與隱私 · Privacy
 
-## 安全與隱私
+- 權限只有 `storage` 加 content script；沒有 host 權限、tabs 權限、背景程式。
+  Permissions: `storage` plus a content script only. No host permissions, no tabs permission, no background script.
+- **不連網**：沒有 fetch／XHR／WebSocket，沒有任何外部網址；圖片從擴充功能本身讀。
+  **No network access**: no fetch/XHR/WebSocket, no external URLs; images load from the extension itself.
+- 只讀分頁上已顯示的文字；不點擊、不打字、不改網頁內容，只加一個浮動圖層（Shadow DOM）。
+  Reads only text already shown in the tab. Never clicks, types or changes the page; it only adds one floating layer (Shadow DOM).
+- 不儲存也不傳送頁面文字；目前表情只放在記憶體。
+  Page text is never stored or sent. The current mood lives in memory only.
+- 存起來的 · What is stored:
+  - 跟瀏覽器帳號同步 · Synced with your browser account：開關、網站清單、說話動畫、回到平常秒數 · on/off, site list, talking animation, calm-down seconds
+  - 只在這台電腦 · This computer only：位置、大小、出現過標籤的網址（最多 500 個）· position, size, URLs that showed a tag (max 500)
+- 網站被關掉或總開關關掉時，連文字都不讀。
+  When a site or the extension is turned off, it stops reading text entirely.
 
-- 權限只有 `storage`，加上在網頁放 content script。沒有 host 權限、沒有 tabs 權限、沒有背景程式。
-- **不連網**：程式裡沒有 fetch／XHR／WebSocket，也沒有任何外部網址。圖片是從擴充功能資料夾本身讀。
-- 只讀分頁上已顯示的文字；不點擊、不打字、不開分頁、不改網頁內容，只在頁面上加一個浮動圖層（Shadow DOM，跟頁面樣式隔開）。
-- 不儲存也不傳送頁面文字。「目前表情名稱」只放在記憶體。
-- 存起來的：
-  - 跟瀏覽器帳號同步：開關、網站清單、說話動畫、回到平常的秒數
-  - 只存在這台電腦：位置、大小、出現過標籤的網址（最多 500 個，舊的自動刪）
-- 網站被關掉或總開關關掉時，連文字都不讀（監看直接停止）。
+---
 
-## 測試
+## 開發 · Development
 
-`test\test.html` 是含標籤的測試頁。兩支測試腳本都是用電腦上已經裝好的瀏覽器、開一個用完就丟的設定檔，真的載入擴充功能跑一輪，不用安裝任何套件（需要 Node.js）：
+程式只寫在 `extension/`（Chrome 版）。`firefox/` 由腳本產生，不要直接改。
+Code lives only in `extension/` (Chrome). `firefox/` is generated — don't edit it by hand.
 
 ```powershell
-node test\run-real-chrome.mjs     # Chrome（也會順便產生 Firefox 版）
-node test\run-firefox.mjs         # Firefox
+node tools/build-firefox.mjs          # 產生 firefox/ · build firefox/
+node tools/build-firefox.mjs --zip    # 另外打包兩個商店用的 zip 到 dist/ · also zip both store packages into dist/
+node test/run-real-chrome.mjs         # Chrome 實測（會順便產生 Firefox 版）· real Chrome test (also builds Firefox)
+node test/run-firefox.mjs             # Firefox 實測 · real Firefox test
 ```
 
-用自己的 Chrome 直接開 `test.html` 測的話，要在 `chrome://extensions` → 表情小助手 → 詳細資料 → 打開「允許存取檔案網址」。
+測試用電腦上已裝的瀏覽器，開用完就丟的設定檔，不需要安裝任何套件（要有 Node.js）。
+Tests drive the browsers already installed, with throwaway profiles. No packages to install (Node.js required).
 
-## 授權
+---
 
-MIT（見 [LICENSE](LICENSE)）。
+## 授權 · License
+
+MIT（見 · see [LICENSE](LICENSE)）
