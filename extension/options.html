@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>表情小助手 設定</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body class="options">
+  <h1>表情小助手 設定</h1>
+
+  <section>
+    <label class="row switch"><span>啟用（總開關）</span><input type="checkbox" id="enabled"></label>
+    <div class="row">
+      <span>大小</span>
+      <input type="range" id="size">
+      <output id="sizeOut"></output>
+    </div>
+    <label class="row switch"><span>文字還在出來時嘴巴會動（用 <code>表情_open.png</code>）</span><input type="checkbox" id="talk"></label>
+    <div class="row">
+      <span>換表情後，頁面文字停下來幾秒回到「平常」（0＝不回）</span>
+      <input type="number" id="calmSec" min="0" max="3600" step="5" style="width:64px"> 秒
+    </div>
+    <div class="row">
+      <span>位置（從視窗右下角算起）</span>
+      X <input type="number" id="posX" step="1" style="width:64px"> px
+      Y <input type="number" id="posY" step="1" style="width:64px"> px
+      <span class="muted" id="posNote"></span>
+    </div>
+    <div class="muted">X＝角色離視窗右邊多遠，Y＝離下面多遠。拖動角色放開後就會存起來，這裡的數字會跟著變；也可以直接改數字。</div>
+    <button id="resetPos">把位置放回右下角</button>
+  </section>
+
+  <section>
+    <h2>網站清單</h2>
+    <label class="row switch">
+      <span>不在清單裡的網站也顯示</span>
+      <input type="checkbox" id="defaultOn">
+    </label>
+    <p class="muted">清單裡的網站照勾選決定開或關。網址只填主機名稱，例如 <code>claude.ai</code>；本機 HTML 檔是 <code>(本機檔案)</code>。</p>
+    <table id="siteTable">
+      <thead><tr><th>網站</th><th>顯示</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <form id="addForm" class="row">
+      <input type="text" id="newHost" placeholder="claude.ai" autocomplete="off">
+      <button type="submit">加入</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>已鎖定的網址</h2>
+    <p class="muted">網址第一次出現 <code>{{…}}</code> 標籤後就會鎖定，之後打開這個網址角色就一直顯示。只存在這台電腦，不同步。</p>
+    <div class="row"><span id="lockCount">—</span><button id="clearLocks">全部清除</button></div>
+  </section>
+
+  <section>
+    <h2>表情標籤</h2>
+    <p class="muted">頁面上出現 <code>{{名稱}}</code> 就換成 <code>images/名稱.png</code>。不認識的名稱或缺圖時用「平常」。</p>
+    <ul id="moodList" class="moods"></ul>
+  </section>
+
+  <script src="moods.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>表情小助手</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body class="popup">
+  <h1>表情小助手</h1>
+
+  <label class="row switch">
+    <span>啟用</span>
+    <input type="checkbox" id="enabled">
+  </label>
+
+  <div class="row">
+    <span>大小</span>
+    <input type="range" id="size">
+    <output id="sizeOut"></output>
+  </div>
+
+  <div class="muted" id="posLine"></div>
+  <div class="site" id="siteBox">
+    <div class="host" id="host">—</div>
+    <label class="row switch">
+      <span>在這個網站顯示</span>
+      <input type="checkbox" id="siteOn">
+    </label>
+    <div class="muted" id="moodLine"></div>
+    <button id="showBtn" hidden>重新顯示</button>
+    <button id="unlockBtn" hidden>解除這個網址的鎖定</button>
+  </div>
+  <div class="muted" id="noScript" hidden>這個分頁不能放表情圖（例如 chrome:// 頁面、擴充功能商店），或是要重新整理一次。</div>
+
+  <p><a href="options.html" target="_blank">網站清單與更多設定…</a></p>
+
+  <script src="moods.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

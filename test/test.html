@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>表情小助手 測試頁</title>
+<style>
+  /* 故意放一些會影響全域的樣式，確認浮動圖不受影響 */
+  * { box-sizing: content-box !important; }
+  img { border: 8px solid red !important; width: 20px !important; opacity: .3 !important; }
+  button { font-size: 20px; }
+  body { font: 16px sans-serif; padding: 20px; }
+  .msg { padding: 6px 10px; margin: 6px 0; background: #eef; border-radius: 6px; }
+</style>
+</head>
+<body>
+<h1>表情小助手 測試頁</h1>
+<p>這頁的全域 CSS 故意把所有 img 加紅框縮小，如果右下角的圖沒有紅框，表示 Shadow DOM 有隔開。</p>
+<div id="log">
+  <div class="msg">第一則訊息 {{開心}}</div>
+</div>
+<textarea id="ta" rows="2" cols="40">輸入框裡的 {{生氣}} 不應該算</textarea>
+<p>
+  <button data-mood="得意">加一則「得意」</button>
+  <button data-mood="害羞">加一則「害羞」</button>
+  <button data-mood="亂寫">不認識的名稱「亂寫」（應變平常）</button>
+  <button id="split">拆開的標籤（驚訝）</button>
+  <button id="stream">一個字一個字打（出包了）</button>
+</p>
+<script>
+  const log = document.getElementById("log");
+  function add(html) {
+    const d = document.createElement("div");
+    d.className = "msg";
+    d.innerHTML = html;
+    log.appendChild(d);
+    return d;
+  }
+  document.querySelectorAll("button[data-mood]").forEach(b =>
+    b.addEventListener("click", () => add("回覆內容……{{" + b.dataset.mood + "}}")));
+  document.getElementById("split").addEventListener("click", () =>
+    add("拆開：<b>{{</b><i>驚</i>訝<span>}}</span> 結束"));
+  document.getElementById("stream").addEventListener("click", () => {
+    const d = add("");
+    const t = document.createTextNode("");
+    d.appendChild(t);
+    const text = "正在回覆，一個字一個字出來 {{出包了}} 完";
+    let i = 0;
+    const id = setInterval(() => { t.data = text.slice(0, ++i); if (i >= text.length) clearInterval(id); }, 30);
+  });
+  // 給自動測試用
+  window.__test = { add };
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# 產生出來的，不進版控
+firefox/
+dist/
+test/.tmp-firefox/
+*.sync-conflict-*
+.stfolder/
+.stignore
+desktop/
