@@ -42,8 +42,8 @@ Both ways need Claude to end each reply with a `{{mood}}` tag. Paste this text i
 小技巧 · Tips
 - 拖曳角色可以換位置，會記住。工具列的小視窗可以調大小、關掉某個網站。
   Drag the character to move it (remembered). The toolbar popup sets size and per-site on/off.
-- Firefox：上架後從 addons.mozilla.org 安裝。
-  Firefox: install from addons.mozilla.org once listed.
+- Firefox：到 Releases 下載簽好的 `.xpi`，拖進 Firefox 視窗按「新增」。
+  Firefox: download the signed `.xpi` from Releases and drag it into Firefox → **Add**.
 
 ---
 
