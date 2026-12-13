@@ -20,7 +20,7 @@
     <div class="prompt">
       <div class="prompt-head"><b>中文</b><button data-copy="pZh">複製</button></div>
       <pre id="pZh">每則回覆的最後一行加上一個表情標籤，表示你現在的心情，例如 {{開心}}。
-可用的有：平常、傲嬌哼、得意、生氣、害羞、驚訝、擔心提醒、開心、無奈、工作中、送達收件、等你拍板、出包了、發呆、睡覺。</pre>
+可用的有：平常、傲嬌哼、得意、生氣、害羞、驚訝、擔心提醒、開心、無奈、工作中、送達收件、等你拍板、出包了、發呆、打瞌睡。</pre>
     </div>
     <div class="prompt">
       <div class="prompt-head"><b>English</b><button data-copy="pEn">Copy</button></div>
@@ -32,7 +32,7 @@ Available: normal, tsundere, smug, angry, shy, surprised, worried, happy, helple
       <pre id="pJa">毎回の返信の最後の行に、今の気持ちを表す表情タグを1つ付けてください。例：{{うれしい}}
 使えるタグ：ふつう、ツンデレ、ドヤ顔、怒り、照れ、びっくり、心配、うれしい、やれやれ、作業中、完了、判断待ち、やらかし、ぼーっと、うとうと</pre>
     </div>
-    <p class="muted">「發呆」「睡覺」也可以當標籤用；另外角色閒著時也會自己發呆、打瞌睡。</p>
+    <p class="muted"><code>{{發呆}}</code>、<code>{{打瞌睡}}</code> 也可以當標籤用；就算沒有標籤，角色閒著時也會自己發呆、打瞌睡。</p>
   </section>
 
   <section>
@@ -99,7 +99,7 @@ Available: normal, tsundere, smug, angry, shy, surprised, worried, happy, helple
     <p>從商店安裝的版本不能直接改圖，要改用「自己載入」的版本：</p>
     <ol>
       <li>到 <code>github.com/RyanHsu255/MoodBuddy</code> 的 Releases 下載 Chrome 或 Firefox 的 zip，解壓縮。</li>
-      <li>準備<b>去背的 PNG</b>（透明背景），每個表情一張，用上面清單的中文名稱命名，例如 <code>開心.png</code>，覆蓋 <code>images</code> 資料夾裡的同名檔。
+      <li>準備<b>去背的 PNG</b>（透明背景），每個表情一張，用上面清單的中文或英文名稱命名，例如 <code>開心.png</code> 或 <code>happy.png</code>（英文有空白改底線：<code>your_call.png</code>），放進 <code>images</code> 資料夾。中英文檔都有時用中文那張，所以換圖要覆蓋中文檔，或把中文檔刪掉。
         <ul>
           <li>不想換的表情就留著原本的圖；缺圖的表情會顯示「平常」。</li>
           <li>選用：<code>表情_open.png</code>（張嘴版，講話時輪流換）、<code>發呆.png</code>、<code>睡覺.png</code>。</li>

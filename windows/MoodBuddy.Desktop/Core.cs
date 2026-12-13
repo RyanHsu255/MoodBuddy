@@ -74,6 +74,12 @@ namespace MoodBuddy
             ["睡覺"] = new[] { "うとうと", "眠い" },
         };
 
+        /// <summary>中文別名（檔名以外也認得的中文名稱）。</summary>
+        public static readonly Dictionary<string, string[]> ChineseAlias = new()
+        {
+            ["睡覺"] = new[] { "打瞌睡", "想睡" },
+        };
+
         static string AliasKey(string s) => Regex.Replace(s.ToLowerInvariant(), @"[\s_\-]+", "");
 
         static readonly Dictionary<string, string> Alias = BuildAlias();
@@ -87,6 +93,8 @@ namespace MoodBuddy
                     foreach (var en in ens) map[AliasKey(en)] = zh;
                 if (Japanese.TryGetValue(zh, out var jas))
                     foreach (var ja in jas) map[AliasKey(ja)] = zh;
+                if (ChineseAlias.TryGetValue(zh, out var zhs))
+                    foreach (var z in zhs) map[AliasKey(z)] = zh;
             }
             return map;
         }

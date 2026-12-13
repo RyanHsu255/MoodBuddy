@@ -17,6 +17,10 @@ const extCopy = path.join(tmp, "ext");
 fs.rmSync(extCopy, { recursive: true, force: true });
 fs.cpSync(path.join(here, "..", "extension"), extCopy, { recursive: true });
 fs.rmSync(path.join(extCopy, "images", "害羞.png"));
+// 英文圖檔名：生氣 只有英文檔（angry.png）；得意 中英都有（中文優先）
+fs.renameSync(path.join(extCopy, "images", "生氣.png"), path.join(extCopy, "images", "angry.png"));
+fs.renameSync(path.join(extCopy, "images", "生氣_open.png"), path.join(extCopy, "images", "angry_open.png"));
+fs.copyFileSync(path.join(extCopy, "images", "平常.png"), path.join(extCopy, "images", "smug.png"));
 
 const profileDir = path.join(tmp, "profile-" + Date.now()); // 每次用全新的設定檔
 
@@ -160,7 +164,15 @@ try {
   await step(`__test.add("{{tsundere}}")`, "傲嬌哼", "英文 {{tsundere}} → 傲嬌哼");
   await step(`__test.add("完了です {{ドヤ顔}}")`, "得意", "日文 {{ドヤ顔}} → 得意");
   await step(`__test.add("zzz {{sleepy}}")`, "睡覺", "{{sleepy}} → 睡覺");
+  await step(`__test.add("好睏 {{打瞌睡}}")`, "睡覺", "{{打瞌睡}} → 睡覺");
   await step(`document.getElementById("split").click()`, "驚訝", "拆在好幾個元素裡的標籤 → 驚訝");
+  await step(`__test.add("{{angry}}")`, "生氣", "只有英文檔名 angry.png → 生氣");
+  o = await overlay(S);
+  check("只有英文圖檔 → 用 angry.png", o && o.stage === "main" && /\/angry(_open)?\.png$/.test(o.src), JSON.stringify(o));
+  await step(`__test.add("{{得意}}")`, "得意", "中英檔名都有 → 得意");
+  o = await overlay(S);
+  check("中英圖檔都有 → 中文優先（得意.png）", o && o.src.includes(encodeURIComponent("得意")) && !o.src.includes("smug"), JSON.stringify(o));
+
   await step(`document.getElementById("stream").click(); new Promise(r=>setTimeout(r,1200))`, "出包了", "一個字一個字打出來 → 出包了");
   await step(`__test.add("{{害羞}}")`, "害羞", "缺圖的 害羞 → 改顯示 平常.png", "fallback");
   await step(`__test.add("{{ 工作中 }}")`, "工作中", "標籤裡有空白 {{ 工作中 }} → 工作中");
@@ -188,7 +200,7 @@ try {
 
   check("頁面的全域 img 樣式沒有影響浮動圖", !/border|red/.test(o.style), o.style);
   const pageTextUnchanged = await evalIn(S, `document.getElementById("log").children.length`);
-  check("頁面內容只多了自己加的訊息（擴充功能沒改內容）", pageTextUnchanged === 16, "訊息數 " + pageTextUnchanged);
+  check("頁面內容只多了自己加的訊息（擴充功能沒改內容）", pageTextUnchanged === 19, "訊息數 " + pageTextUnchanged);
 
   // 用設定頁改設定（擴充功能自己的頁面才有 chrome.storage）
   const opt = await openTab();

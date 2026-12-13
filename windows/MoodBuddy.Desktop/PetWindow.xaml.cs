@@ -146,7 +146,15 @@ namespace MoodBuddy
         {
             var key = name + "@" + settings.Size;
             if (cache.TryGetValue(key, out var bmp)) return bmp;
+            // 先找中文檔名（開心.png），沒有再找英文（happy.png；空白改底線）
             var f = Path.Combine(ImagesDir, name + ".png");
+            if (!File.Exists(f))
+            {
+                var open = name.EndsWith("_open");
+                var mood = open ? name[..^5] : name;
+                if (Moods.English.TryGetValue(mood, out var ens) && ens.Length > 0)
+                    f = Path.Combine(ImagesDir, ens[0].Replace(' ', '_') + (open ? "_open" : "") + ".png");
+            }
             bmp = null;
             if (File.Exists(f))
             {

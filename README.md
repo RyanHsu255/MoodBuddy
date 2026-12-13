@@ -16,7 +16,7 @@ Made for AI chat pages: ask the AI to end each reply with a mood tag, and the ch
 **Works with any AI chat site**: ChatGPT, Gemini, Claude, Grok, DeepSeek… The extension only looks for `{{mood}}` tags on the page, whichever AI wrote them. "Claude Duet" in the store name is just how the author uses it. (The Windows desktop pet currently supports Claude Code only.)
 
 > 提示詞範例 · Prompt example：
-> 「每則回覆的最後一行加上一個表情標籤，例如 `{{開心}}`，可用的有：平常、傲嬌哼、得意、生氣、害羞、驚訝、擔心提醒、開心、無奈、工作中、送達收件、等你拍板、出包了、發呆、睡覺。」
+> 「每則回覆的最後一行加上一個表情標籤，例如 `{{開心}}`，可用的有：平常、傲嬌哼、得意、生氣、害羞、驚訝、擔心提醒、開心、無奈、工作中、送達收件、等你拍板、出包了、發呆、打瞌睡。」
 > "End every reply with one mood tag on its own line, e.g. `{{happy}}`. Available: normal, tsundere, smug, angry, shy, surprised, worried, happy, helpless, working, delivered, your call, oops, daydream, sleepy."
 >
 > 標籤用中文、英文、日文都可以（英文不分大小寫）· Tags work in Chinese, English or Japanese (English is case-insensitive).
@@ -122,9 +122,9 @@ Put **transparent PNGs** in `extension/images/`. The bundled character was gener
 | 等你拍板 | your call | decide, waiting | 判断待ち, 確認待ち |
 | 出包了 | oops | error, failed | やらかし, しまった |
 | 發呆 | daydream | spacing out, zoned out | ぼーっと, ぼんやり |
-| 睡覺 | sleepy | sleep, tired | うとうと, 眠い |
+| 睡覺 | sleepy | 打瞌睡, 想睡, sleep, tired | うとうと, 眠い |
 
-圖片檔名用中文那欄 · Image files use the Chinese name (e.g. `開心.png`).
+圖片檔名用中文或英文主要名稱都可以，例如 `開心.png` 或 `happy.png`（英文有空白的改底線：`your_call.png`）；兩個都有時用中文那張。· Image files can use the Chinese or the main English name, e.g. `開心.png` or `happy.png` (spaces become underscores: `your_call.png`); if both exist, the Chinese one wins.
 
 **生圖提示詞 · Image prompt**（ChatGPT 等，換掉「開心」就能生其他表情 · swap "happy" for other moods）：
 

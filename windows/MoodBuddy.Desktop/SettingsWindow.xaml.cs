@@ -11,7 +11,7 @@ namespace MoodBuddy
     {
         public const string PromptText =
             "每則回覆的最後一行加上一個表情標籤，表示你現在的心情，例如 {{開心}}。" +
-            "可用的有：平常、傲嬌哼、得意、生氣、害羞、驚訝、擔心提醒、開心、無奈、工作中、送達收件、等你拍板、出包了、發呆、睡覺。\n" +
+            "可用的有：平常、傲嬌哼、得意、生氣、害羞、驚訝、擔心提醒、開心、無奈、工作中、送達收件、等你拍板、出包了、發呆、打瞌睡。\n" +
             "End every reply with one mood tag on its own line, e.g. {{happy}}. " +
             "Available: normal, tsundere, smug, angry, shy, surprised, worried, happy, helpless, working, delivered, your call, oops, daydream, sleepy.\n" +
             "毎回の返信の最後の行に、今の気持ちを表す表情タグを1つ付けてください。例：{{うれしい}}\n" +

@@ -24,6 +24,10 @@ var MOODBUDDY = {
     "發呆": ["daydream", "spacing out", "zoned out"],
     "睡覺": ["sleepy", "sleep", "tired"]
   },
+  // 中文別名（檔名以外也認得的中文名稱）
+  ZH: {
+    "睡覺": ["打瞌睡", "想睡"]
+  },
   // 日文名稱（第一個是主要的）
   JA: {
     "平常": ["ふつう", "普通"],
@@ -66,7 +70,7 @@ MOODBUDDY.ALIAS = (function () {
   var map = {};
   MOODBUDDY.MOODS.forEach(function (zh) {
     map[zh] = zh;
-    (MOODBUDDY.EN[zh] || []).concat(MOODBUDDY.JA[zh] || []).forEach(function (en) { map[MOODBUDDY.aliasKey(en)] = zh; });
+    (MOODBUDDY.EN[zh] || []).concat(MOODBUDDY.JA[zh] || [], MOODBUDDY.ZH[zh] || []).forEach(function (en) { map[MOODBUDDY.aliasKey(en)] = zh; });
   });
   return map;
 })();

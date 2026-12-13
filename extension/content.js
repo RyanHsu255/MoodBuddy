@@ -99,7 +99,8 @@
     imgEl.dataset.mood = name;
     imgEl.dataset.stage = "main";
     imgEl.dataset.frame = "closed";
-    imgEl.src = imageUrl(name);
+    imgEl.dataset.file = fileNames(name)[0];
+    imgEl.src = imageUrl(imgEl.dataset.file);
     setFlag(imgEl, "calm", name === M.FALLBACK); // 平常：輕輕晃
     probeOpen(name);
     probeOpen(M.FALLBACK);
@@ -108,30 +109,46 @@
   // ---------- 說話動畫：<表情>_open.png（嘴巴張開）----------
   // 頁面文字還在一直出來（串流回覆）時，閉嘴／張嘴輪流換；文字停了就閉嘴。
   // 沒有 _open 圖的表情就不動。
-  const openOk = new Map(); // 表情名稱 → 有沒有 _open 圖（只在記憶體）
-  let lastTextActivity = 0, talkTimer = null;
-
-  function probeOpen(name) {
-    if (openOk.has(name)) return;
-    openOk.set(name, false);
-    const probe = new Image();
-    probe.onload = () => openOk.set(name, true); // 載入成功也順便預先快取
-    probe.src = imageUrl(name + "_open");
+  // 圖檔名：先找中文（開心.png），沒有再找英文（happy.png；空白改底線，例如 your_call.png）
+  function fileNames(mood) {
+    const en = (M.EN[mood] || [])[0];
+    return en ? [mood, en.replace(/\s+/g, "_")] : [mood];
   }
 
-  function shownBase() {
+  const openFile = new Map(); // 表情 → 張嘴圖檔名（沒有就 null；只在記憶體）
+  let lastTextActivity = 0, talkTimer = null;
+
+  function probeOpen(mood) {
+    if (openFile.has(mood)) return;
+    openFile.set(mood, null);
+    const names = fileNames(mood).map((n) => n + "_open"); // 中文優先
+    let i = 0;
+    const tryNext = () => {
+      if (i >= names.length) return;
+      const n = names[i++];
+      const probe = new Image();
+      probe.onload = () => openFile.set(mood, n); // 載入成功也順便預先快取
+      probe.onerror = tryNext;
+      probe.src = imageUrl(n);
+    };
+    tryNext();
+  }
+
+  // 目前顯示的是哪個表情的圖（缺圖改用平常時是平常）
+  function shownMood() {
     if (!imgEl) return null;
     const st = imgEl.dataset.stage;
     return st === "main" ? imgEl.dataset.mood : st === "fallback" ? M.FALLBACK : null;
   }
 
   function setFrame(open) {
-    const base = shownBase();
-    if (!base) return;
-    const want = open && openOk.get(base) ? "open" : "closed";
+    const mood = shownMood();
+    if (!mood) return;
+    const openName = openFile.get(mood);
+    const want = open && openName ? "open" : "closed";
     if (imgEl.dataset.frame === want) return;
     imgEl.dataset.frame = want;
-    imgEl.src = imageUrl(want === "open" ? base + "_open" : base);
+    imgEl.src = imageUrl(want === "open" ? openName : imgEl.dataset.file);
   }
 
   // ---------- 發呆／打瞌睡 ----------
@@ -230,16 +247,25 @@
   function onImgError() {
     if (imgEl.dataset.frame === "open") {
       // _open 圖讀不到：當作沒有，回到閉嘴
-      openOk.set(shownBase(), false);
+      openFile.set(shownMood(), null);
       imgEl.dataset.frame = "closed";
-      imgEl.src = imageUrl(shownBase());
+      imgEl.src = imageUrl(imgEl.dataset.file);
+      return;
+    }
+    // 中文檔名沒有 → 試英文檔名
+    const stage = imgEl.dataset.stage;
+    const chain = fileNames(shownMood() || M.FALLBACK);
+    const next = chain[chain.indexOf(imgEl.dataset.file) + 1];
+    if ((stage === "main" || stage === "fallback") && next) {
+      imgEl.dataset.file = next;
+      imgEl.src = imageUrl(next);
       return;
     }
     // 圖片不存在 → 改用「平常」→ 再沒有就畫一張提示圖
-    const stage = imgEl.dataset.stage;
     if (stage === "main" && imgEl.dataset.mood !== M.FALLBACK) {
       imgEl.dataset.stage = "fallback";
-      imgEl.src = imageUrl(M.FALLBACK);
+      imgEl.dataset.file = fileNames(M.FALLBACK)[0];
+      imgEl.src = imageUrl(imgEl.dataset.file);
     } else if (stage !== "placeholder") {
       imgEl.dataset.stage = "placeholder";
       imgEl.src = placeholderSvg(imgEl.dataset.mood || M.FALLBACK);

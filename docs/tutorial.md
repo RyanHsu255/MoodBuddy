@@ -18,7 +18,7 @@ Both ways need Claude to end each reply with a `{{mood}}` tag. Paste this text i
 
 ```
 每則回覆的最後一行加上一個表情標籤，表示你現在的心情，例如 {{開心}}。
-可用的有：平常、傲嬌哼、得意、生氣、害羞、驚訝、擔心提醒、開心、無奈、工作中、送達收件、等你拍板、出包了、發呆、睡覺。
+可用的有：平常、傲嬌哼、得意、生氣、害羞、驚訝、擔心提醒、開心、無奈、工作中、送達收件、等你拍板、出包了、發呆、打瞌睡。
 ```
 
 英文版（給英文對話用；中英標籤都認得，英文不分大小寫）· English version (Chinese and English tags both work):
@@ -98,8 +98,8 @@ Requires Windows 10/11 and the [.NET 8 Desktop Runtime](https://dotnet.microsoft
 
 ## 換成自己的角色 · Use your own character
 
-準備透明背景 PNG，檔名用表情名稱：
-Prepare transparent PNGs named after the moods:
+準備透明背景 PNG，檔名用表情名稱，中文或英文都可以（`開心.png` 或 `happy.png`，兩個都有時用中文那張）：
+Prepare transparent PNGs named after the moods, in Chinese or English (`開心.png` or `happy.png`; the Chinese one wins if both exist):
 
 - `平常.png`、`開心.png`… 一般（閉嘴）· normal (mouth closed)
 - `平常_open.png`… 張嘴（選用，有的話說話時會一開一合）· mouth open (optional, used for talking)

@@ -118,7 +118,11 @@
     const img = document.createElement("img");
     img.src = "images/" + encodeURIComponent(m) + ".png";
     img.alt = "";
-    img.addEventListener("error", () => { img.replaceWith(Object.assign(document.createElement("span"), { className: "missing", textContent: "缺圖" })); });
+    const enFile = ((M.EN[m] || [])[0] || "").replace(/\s+/g, "_");
+    img.addEventListener("error", () => {
+      if (enFile && !img.dataset.triedEn) { img.dataset.triedEn = "1"; img.src = "images/" + encodeURIComponent(enFile) + ".png"; return; } // 英文檔名
+      img.replaceWith(Object.assign(document.createElement("span"), { className: "missing", textContent: "缺圖" }));
+    });
     li.appendChild(img);
     const en = (M.EN[m] || [])[0];
     const label = "{{" + m + "}}" + (en ? " / {{" + en + "}}" : "") + ((M.JA[m] || [])[0] ? " / {{" + M.JA[m][0] + "}}" : "");
