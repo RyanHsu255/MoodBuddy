@@ -51,14 +51,11 @@ moodbuddy-overlay::part(close):focus-visible { opacity: 1; }
 /* 隨時很輕微的晃動（看起來是活的）；發呆、打瞌睡的動畫寫在後面，會蓋過這個 */
 moodbuddy-overlay::part(calm) {
   transform-origin: 50% 100%;
-  animation: moodbuddy-calm 6s ease-in-out infinite;
+  /* 像鐘擺一樣來回、不停頓：左右擺 3 秒一趟，上下浮 1.9 秒一趟，兩個週期錯開看起來比較自然 */
+  animation: moodbuddy-sway 3s ease-in-out infinite alternate, moodbuddy-bob 1.9s ease-in-out infinite alternate;
 }
-@keyframes moodbuddy-calm {
-  0%, 100% { transform: rotate(0deg) translateY(0); }
-  25%      { transform: rotate(-0.5deg) translateY(-0.5px); }
-  50%      { transform: rotate(0deg) translateY(-1px); }
-  75%      { transform: rotate(0.5deg) translateY(-0.5px); }
-}
+@keyframes moodbuddy-sway { from { rotate: -0.8deg; } to { rotate: 0.8deg; } }
+@keyframes moodbuddy-bob  { from { translate: 0 0; } to { translate: 0 -1.5px; } }
 
 /* 發呆：微微呼吸、輕輕晃 */
 moodbuddy-overlay::part(idle) {

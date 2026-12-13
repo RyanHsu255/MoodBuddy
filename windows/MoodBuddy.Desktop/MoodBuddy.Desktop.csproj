@@ -9,7 +9,7 @@
     <AssemblyName>MoodBuddy</AssemblyName>
     <RootNamespace>MoodBuddy</RootNamespace>
     <ApplicationIcon>app.ico</ApplicationIcon>
-    <Version>1.4.2</Version>
+    <Version>1.4.3</Version>
     <Product>表情小助手 MoodBuddy（桌面版）</Product>
   </PropertyGroup>
   <ItemGroup>

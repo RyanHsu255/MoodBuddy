@@ -223,9 +223,9 @@ namespace MoodBuddy
             if (mood != Moods.Sleep && idleState.Length == 0)
             {
                 IdleRotate.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty,
-                    new DoubleAnimation(-0.5, 0.5, TimeSpan.FromSeconds(3)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase() });
+                    new DoubleAnimation(-0.8, 0.8, TimeSpan.FromSeconds(3)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
                 IdleShift.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty,
-                    new DoubleAnimation(0, -1, TimeSpan.FromSeconds(1.5)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase() });
+                    new DoubleAnimation(0, -1.5, TimeSpan.FromSeconds(1.9)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } });
             }
             else if (idleState.Length == 0 && mood != Moods.Sleep)
             {

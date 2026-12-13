@@ -123,6 +123,22 @@ async function countPart(sessionId, name) {
   (function walk(n) { if (n.attributes) { const i = n.attributes.indexOf("part"); if (i >= 0 && n.attributes[i + 1].split(" ").includes(name)) c++; } for (const x of [...(n.children || []), ...(n.shadowRoots || [])]) walk(x); })(root);
   return c;
 }
+// 讀浮動圖 <img> 的計算後樣式（closed shadow 也讀得到）
+async function imgStyle(sessionId, props) {
+  const { root } = await send("DOM.getDocument", { depth: -1, pierce: true }, sessionId);
+  let id = null;
+  (function walk(n, inHost) {
+    if (n.nodeName === "MOODBUDDY-OVERLAY") inHost = true;
+    if (inHost && n.nodeName === "IMG") id = n.nodeId;
+    for (const c of [...(n.children || []), ...(n.shadowRoots || [])]) walk(c, inHost);
+  })(root, false);
+  if (!id) return null;
+  await send("CSS.enable", {}, sessionId).catch(() => {});
+  const { computedStyle } = await send("CSS.getComputedStyleForNode", { nodeId: id }, sessionId);
+  const out = {};
+  for (const p of props) out[p] = (computedStyle.find((x) => x.name === p) || {}).value;
+  return out;
+}
 async function evalIn(sessionId, expr) {
   const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }, sessionId);
   return r.result.value;
@@ -329,6 +345,10 @@ try {
   await evalIn(S, `__test.add("{{開心}}")`);
   await sleep(500);
   check("閒置測試：先換成開心（開心也輕輕晃）", (await overlay(S))?.mood === "開心" && (await partOf(S, "img")).includes("calm"), await partOf(S, "img"));
+  {
+    const st = await imgStyle(S, ["animation-iteration-count", "animation-name", "rotate"]);
+    check("晃動是無限循環（infinite）", st && /^infinite(, infinite)*$/.test(st["animation-iteration-count"]) && /moodbuddy-sway/.test(st["animation-name"]), JSON.stringify(st));
+  }
   await sleep(2000); // 1 秒後回到平常
   check("閒置測試：回到平常，輕輕晃", (await overlay(S))?.mood === "平常" && (await partOf(S, "img")).includes("calm"), await partOf(S, "img"));
   await sleep(1900); // 再 1.5 秒 → 發呆
@@ -417,6 +437,15 @@ try {
   await sleep(3000);
   o = await overlay(S);
   check("重新整理分頁 → 新版角色回來，圖正常", o && o.stage === "main", JSON.stringify(o));
+
+  // 晃動持續循環：隔一段時間取樣好幾次，角度一直在變（不會停在某個角度）
+  {
+    const vals = [];
+    for (let k = 0; k < 8; k++) { vals.push((await imgStyle(S, ["rotate"]))?.rotate); await sleep(900); }
+    const uniq = new Set(vals);
+    check("晃動 7 秒內一直在動、來回擺（取樣 8 次角度都不同）", uniq.size >= 6 && vals.some((v) => v && v.startsWith("-")) && vals.some((v) => v && !v.startsWith("-") && v !== "0deg"), vals.join(" "));
+  }
+
 
   // 網路：這個分頁所有請求
   const reqs = events.filter((e) => e.method === "Network.requestWillBeSent" && e.sessionId === S).map((e) => e.params.request.url);
