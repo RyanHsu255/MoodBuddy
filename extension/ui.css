@@ -24,3 +24,9 @@ code { background: #8882; padding: 0 4px; border-radius: 4px; }
 .missing { width: 72px; height: 72px; display: grid; place-items: center; border: 2px dashed #d9822b; border-radius: 8px; color: #d9822b; }
 
 .warn { color: #b3261e; font-size: 12px; margin: 4px 0 8px; }
+
+.guide ol { padding-left: 20px; margin: 6px 0; }
+.guide li { margin: 4px 0; }
+.prompt { border: 1px solid #8884; border-radius: 8px; margin: 8px 0; overflow: hidden; }
+.prompt-head { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; background: #8881; }
+.prompt pre { margin: 0; padding: 8px 10px; white-space: pre-wrap; font: 13px/1.5 "Microsoft JhengHei", system-ui, sans-serif; user-select: all; }

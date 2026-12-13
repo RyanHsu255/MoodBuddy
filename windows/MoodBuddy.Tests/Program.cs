@@ -142,8 +142,10 @@ if (File.Exists(exePath))
     Thread.Sleep(800);
     st = State();
     Check("回覆完 → 得意，嘴巴在動", st?["mood"]?.GetValue<string>() == "得意" && st?["talking"]?.GetValue<bool>() == true, st?.ToJsonString() ?? "");
-    Thread.Sleep(3000);
-    Check("過 2 秒（測試設定）回到平常", State()?["mood"]?.GetValue<string>() == "平常");
+    Thread.Sleep(1700);
+    st = State();
+    Check("過 2 秒（測試設定）回到平常，輕輕晃", st?["mood"]?.GetValue<string>() == "平常" && st?["calm"]?.GetValue<bool>() == true, st?.ToJsonString() ?? "");
+    Thread.Sleep(1300);
     st = State();
     Check("平常再過 1 秒 → 發呆", st?["idle"]?.GetValue<string>() == "idle" && st?["zzz"]?.GetValue<bool>() == false, st?.ToJsonString() ?? "");
     Thread.Sleep(3000);

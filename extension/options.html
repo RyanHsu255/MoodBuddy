@@ -9,6 +9,31 @@
   <h1>表情小助手 設定</h1>
   <div class="warn" id="saveErr" hidden></div>
 
+  <section class="guide">
+    <h2>開始使用 · Getting started · はじめに</h2>
+    <ol>
+      <li>複製下面一段提示詞（選你跟 AI 聊天用的語言）。</li>
+      <li>貼到 AI 的自訂指示，例如：ChatGPT → 設定 →「個人化」→「自訂指令」；Claude → 設定 →「個人偏好」；Gemini →「已儲存的資訊」。各家名稱可能不同，找「自訂指示／個人化」就對了。</li>
+      <li>開新對話。AI 回覆最後出現 <code>{{開心}}</code> 這類標籤，右下角的角色就會換表情。</li>
+    </ol>
+    <p class="muted">中文、英文、日文的標籤都認得。角色只會出現在出現過標籤的網頁。</p>
+    <div class="prompt">
+      <div class="prompt-head"><b>中文</b><button data-copy="pZh">複製</button></div>
+      <pre id="pZh">每則回覆的最後一行加上一個表情標籤，表示你現在的心情，例如 {{開心}}。
+可用的有：平常、傲嬌哼、得意、生氣、害羞、驚訝、擔心提醒、開心、無奈、工作中、送達收件、等你拍板、出包了。</pre>
+    </div>
+    <div class="prompt">
+      <div class="prompt-head"><b>English</b><button data-copy="pEn">Copy</button></div>
+      <pre id="pEn">End every reply with one mood tag on its own line, e.g. {{happy}}.
+Available: normal, tsundere, smug, angry, shy, surprised, worried, happy, helpless, working, delivered, your call, oops.</pre>
+    </div>
+    <div class="prompt">
+      <div class="prompt-head"><b>日本語</b><button data-copy="pJa">コピー</button></div>
+      <pre id="pJa">毎回の返信の最後の行に、今の気持ちを表す表情タグを1つ付けてください。例：{{うれしい}}
+使えるタグ：ふつう、ツンデレ、ドヤ顔、怒り、照れ、びっくり、心配、うれしい、やれやれ、作業中、完了、判断待ち、やらかし</pre>
+    </div>
+  </section>
+
   <section>
     <label class="row switch"><span>啟用（總開關）</span><input type="checkbox" id="enabled"></label>
     <div class="row">
@@ -64,8 +89,30 @@
 
   <section>
     <h2>表情標籤</h2>
-    <p class="muted">頁面上出現 <code>{{名稱}}</code> 就換成 <code>images/名稱.png</code>。中文或英文名稱都可以（英文不分大小寫）。不認識的名稱或缺圖時用「平常」。</p>
+    <p class="muted">頁面上出現 <code>{{名稱}}</code> 就換成 <code>images/名稱.png</code>。中文、英文、日文名稱都可以（英文不分大小寫）。不認識的名稱或缺圖時用「平常」。</p>
     <ul id="moodList" class="moods"></ul>
+  </section>
+
+  <section class="guide">
+    <h2>換成自己的角色圖 · Use your own character</h2>
+    <p>從商店安裝的版本不能直接改圖，要改用「自己載入」的版本：</p>
+    <ol>
+      <li>到 <code>github.com/RyanHsu255/MoodBuddy</code> 的 Releases 下載 Chrome 或 Firefox 的 zip，解壓縮。</li>
+      <li>準備<b>去背的 PNG</b>（透明背景），每個表情一張，用上面清單的中文名稱命名，例如 <code>開心.png</code>，覆蓋 <code>images</code> 資料夾裡的同名檔。
+        <ul>
+          <li>不想換的表情就留著原本的圖；缺圖的表情會顯示「平常」。</li>
+          <li>選用：<code>表情_open.png</code>（張嘴版，講話時輪流換）、<code>發呆.png</code>、<code>睡覺.png</code>。</li>
+          <li>建議每張同樣大小、角色位置對齊（例如 832×900），換表情才不會跳動。</li>
+        </ul>
+      </li>
+      <li>先停用或移除商店版，再載入改好的資料夾：
+        <ul>
+          <li>Chrome / Edge：開 <code>chrome://extensions</code> → 打開右上「開發人員模式」→「載入未封裝項目」→ 選解壓縮的資料夾。</li>
+          <li>Firefox：開 <code>about:debugging</code> →「這個 Firefox」→「載入臨時附加元件」→ 選資料夾裡的 <code>manifest.json</code>（關掉 Firefox 後要重新載入）。</li>
+        </ul>
+      </li>
+      <li>之後再換圖，到擴充功能頁按這個擴充功能的「重新載入」(↻)。</li>
+    </ol>
   </section>
 
   <script src="moods.js"></script>

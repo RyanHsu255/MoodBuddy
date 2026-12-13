@@ -314,10 +314,10 @@ try {
   await sleep(500);
   check("閒置測試：先換成開心", (await overlay(S))?.mood === "開心");
   await sleep(2000); // 1 秒後回到平常
-  check("閒置測試：回到平常", (await overlay(S))?.mood === "平常");
+  check("閒置測試：回到平常，輕輕晃", (await overlay(S))?.mood === "平常" && (await partOf(S, "img")).includes("calm"), await partOf(S, "img"));
   await sleep(1900); // 再 1.5 秒 → 發呆
   o = await overlay(S);
-  check("平常、文字沒動 1.5 秒 → 發呆（沒發呆圖 → 改用平常的圖）", o && o.mood === "發呆" && o.stage === "fallback", JSON.stringify(o));
+  check("平常、文字沒動 1.5 秒 → 發呆（換成 發呆.png）", o && o.mood === "發呆" && o.stage === "main" && o.src.includes(encodeURIComponent("發呆")), JSON.stringify(o));
   check("發呆時有呼吸輕晃動畫", await evalIn(S, `true`) && (await partOf(S, "img")).includes("idle"), await partOf(S, "img"));
   await sleep(2400); // 3.5 秒 → 打瞌睡
   o = await overlay(S);

@@ -48,6 +48,18 @@ moodbuddy-overlay::part(close) {
 moodbuddy-overlay:hover::part(close),
 moodbuddy-overlay::part(close):focus-visible { opacity: 1; }
 
+/* 平常：很輕微的晃動（看起來是活的） */
+moodbuddy-overlay::part(calm) {
+  transform-origin: 50% 100%;
+  animation: moodbuddy-calm 6s ease-in-out infinite;
+}
+@keyframes moodbuddy-calm {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  25%      { transform: rotate(-0.5deg) translateY(-0.5px); }
+  50%      { transform: rotate(0deg) translateY(-1px); }
+  75%      { transform: rotate(0.5deg) translateY(-0.5px); }
+}
+
 /* 發呆：微微呼吸、輕輕晃 */
 moodbuddy-overlay::part(idle) {
   transform-origin: 50% 100%;
@@ -84,7 +96,7 @@ moodbuddy-overlay::part(zzz) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  moodbuddy-overlay::part(idle), moodbuddy-overlay::part(sleep) { animation: none; }
+  moodbuddy-overlay::part(calm), moodbuddy-overlay::part(idle), moodbuddy-overlay::part(sleep) { animation: none; }
   moodbuddy-overlay::part(box) { transition: opacity .3s; }
   moodbuddy-overlay::part(tucked) { transform: none; }
   moodbuddy-overlay::part(spark) { display: none; }

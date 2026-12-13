@@ -140,3 +140,13 @@
     render();
   });
 })();
+
+// 複製提示詞
+document.querySelectorAll("button[data-copy]").forEach((b) => {
+  b.addEventListener("click", () => {
+    const text = document.getElementById(b.dataset.copy).textContent;
+    const label = b.textContent;
+    navigator.clipboard.writeText(text).then(() => { b.textContent = "✓"; setTimeout(() => (b.textContent = label), 1200); },
+      () => { const r = document.createRange(); r.selectNodeContents(document.getElementById(b.dataset.copy)); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); });
+  });
+});

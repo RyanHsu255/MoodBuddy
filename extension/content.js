@@ -100,6 +100,7 @@
     imgEl.dataset.stage = "main";
     imgEl.dataset.frame = "closed";
     imgEl.src = imageUrl(name);
+    setFlag(imgEl, "calm", name === M.FALLBACK); // 平常：輕輕晃
     probeOpen(name);
     probeOpen(M.FALLBACK);
   }
@@ -137,10 +138,21 @@
   // 角色是「平常」、頁面文字沒在動：idleSec 秒後發呆，sleepSec 秒後打瞌睡。
   // 有 發呆.png／睡覺.png 就換圖，沒有就用平常的圖加動畫（呼吸輕晃／點頭冒 Zzz）。
   // 有新文字、新表情就馬上醒來。
-  let idleTimer = null, sleepTimer = null, idleState = "";
+  let idleTimer = null, sleepTimer = null, idleState = "", idleMouth = null;
   function clearIdleTimers() {
     clearTimeout(idleTimer); clearTimeout(sleepTimer);
     idleTimer = sleepTimer = null;
+  }
+  // 發呆時嘴巴偶爾慢慢張開（有 發呆_open.png 才會）：閉 4 秒、張 2 秒
+  function stopIdleMouth() { clearInterval(idleMouth); idleMouth = null; }
+  function startIdleMouth() {
+    stopIdleMouth();
+    let t = 0;
+    idleMouth = setInterval(() => {
+      if (idleState !== "idle" || !imgEl) { stopIdleMouth(); return; }
+      t = (t + 1) % 3;
+      setFrame(t === 2);
+    }, 2000);
   }
   function scheduleIdle() {
     clearIdleTimers();
@@ -168,10 +180,12 @@
       }
     }
     setImage(state === "sleep" ? M.SLEEP : M.IDLE); // 沒有這張圖會自動改用平常
+    if (state === "idle") startIdleMouth(); else stopIdleMouth();
   }
   function wakeUp() {
     if (!idleState) return;
     idleState = "";
+    stopIdleMouth();
     if (imgEl) {
       setFlag(imgEl, "idle", false);
       setFlag(imgEl, "sleep", false);
@@ -450,6 +464,7 @@
     if (mood !== currentMood || idleState) {
       currentMood = mood;
       idleState = "";
+      stopIdleMouth();
       if (imgEl) { setFlag(imgEl, "idle", false); setFlag(imgEl, "sleep", false); boxEl.querySelectorAll(".zzz").forEach((z) => z.remove()); }
       setImage(mood);
     }
