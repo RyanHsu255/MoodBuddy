@@ -1,0 +1,55 @@
+/* 表情小助手的浮動圖層樣式。
+   由 manifest 的 content_scripts.css 注入：瀏覽器注入的樣式不受網頁 CSP 限制
+   （嚴格的網站不准內嵌 <style>，Firefox 連外掛插進去的 <link>、可建構樣式表都會擋）。
+   只針對 <moodbuddy-overlay> 這個元素，用 ::part() 替 Shadow DOM 裡的東西上樣式，不影響網頁本身。 */
+
+moodbuddy-overlay { all: initial !important; }
+
+moodbuddy-overlay::part(box) {
+  position: fixed; z-index: 2147483647;
+  display: block; line-height: 0;
+  user-select: none; -webkit-user-select: none;
+  touch-action: none; cursor: grab;
+  transform-origin: 100% 100%;
+  transition: transform .7s cubic-bezier(.22,1,.36,1), opacity .5s ease-out;
+}
+/* 還沒出來／要收起來：往右下角縮小、透明 */
+moodbuddy-overlay::part(tucked) { opacity: 0; transform: translate(50px, 90px) scale(.55); }
+moodbuddy-overlay::part(dragging) { cursor: grabbing; }
+
+/* 出場小星星：只在浮出來那一次閃一下 */
+moodbuddy-overlay::part(spark) {
+  position: absolute; pointer-events: none; line-height: 1;
+  font: 18px/1 sans-serif; color: #ffd84d;
+  text-shadow: 0 0 6px #fff6b0, 0 0 12px #ffcc33;
+  opacity: 0; transform: translate(-50%, -50%) scale(0);
+  animation: moodbuddy-sparkle .9s ease-out forwards;
+}
+@keyframes moodbuddy-sparkle {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0) rotate(0deg); }
+  35%  { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(25deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(.3) rotate(70deg); }
+}
+
+moodbuddy-overlay::part(img) {
+  display: block; height: auto; max-height: 80vh;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,.25));
+}
+
+moodbuddy-overlay::part(close) {
+  all: initial;
+  position: absolute; top: -6px; right: -6px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: rgba(40,40,40,.75); color: #fff;
+  font: 14px/22px sans-serif; text-align: center;
+  cursor: pointer; opacity: 0; transition: opacity .15s;
+}
+moodbuddy-overlay:hover::part(close),
+moodbuddy-overlay::part(close):focus-visible { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  moodbuddy-overlay::part(box) { transition: opacity .3s; }
+  moodbuddy-overlay::part(tucked) { transform: none; }
+  moodbuddy-overlay::part(spark) { display: none; }
+}

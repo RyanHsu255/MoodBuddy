@@ -22,3 +22,5 @@ code { background: #8882; padding: 0 4px; border-radius: 4px; }
 .moods li { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; }
 .moods img { width: 72px; height: 72px; object-fit: contain; }
 .missing { width: 72px; height: 72px; display: grid; place-items: center; border: 2px dashed #d9822b; border-radius: 8px; color: #d9822b; }
+
+.warn { color: #b3261e; font-size: 12px; margin: 4px 0 8px; }

@@ -158,59 +158,20 @@
     }
   }
 
+  // 樣式在 overlay.css（manifest 注入，不受網頁 CSP 限制），用 ::part() 對到下面的 part 名稱。
+  // 狀態（tucked、dragging）同時記在 class 和 part 上。
+  function setFlag(el, name, on) {
+    el.classList.toggle(name, on);
+    el.part.toggle(name, on);
+  }
+
   function buildOverlay() {
     host = document.createElement("moodbuddy-overlay");
     shadow = host.attachShadow({ mode: "closed" });
     shadow.innerHTML = `
-      <style>
-        :host { all: initial; }
-        .box {
-          position: fixed; z-index: 2147483647;
-          display: block; line-height: 0;
-          user-select: none; -webkit-user-select: none;
-          touch-action: none; cursor: grab;
-          transform-origin: 100% 100%;
-          transition: transform .7s cubic-bezier(.22,1,.36,1), opacity .5s ease-out;
-        }
-        /* 還沒出來／要收起來：往右下角縮小、透明 */
-        .box.tucked { opacity: 0; transform: translate(50px, 90px) scale(.55); }
-        .box.dragging { cursor: grabbing; }
-        /* 出場小星星：只在浮出來那一次閃一下 */
-        .spark {
-          position: absolute; pointer-events: none; line-height: 1;
-          font: 18px/1 sans-serif; color: #ffd84d;
-          text-shadow: 0 0 6px #fff6b0, 0 0 12px #ffcc33;
-          opacity: 0; transform: translate(-50%, -50%) scale(0);
-          animation: sparkle .9s ease-out forwards;
-        }
-        @keyframes sparkle {
-          0%   { opacity: 0; transform: translate(-50%, -50%) scale(0) rotate(0deg); }
-          35%  { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(25deg); }
-          100% { opacity: 0; transform: translate(-50%, -50%) scale(.3) rotate(70deg); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .box { transition: opacity .3s; }
-          .box.tucked { transform: none; }
-          .spark { display: none; }
-        }
-        img {
-          display: block; height: auto; max-height: 80vh;
-          pointer-events: none;
-          filter: drop-shadow(0 4px 10px rgba(0,0,0,.25));
-        }
-        .close {
-          all: initial;
-          position: absolute; top: -6px; right: -6px;
-          width: 22px; height: 22px; border-radius: 50%;
-          background: rgba(40,40,40,.75); color: #fff;
-          font: 14px/22px sans-serif; text-align: center;
-          cursor: pointer; opacity: 0; transition: opacity .15s;
-        }
-        .box:hover .close, .close:focus-visible { opacity: 1; }
-      </style>
-      <div class="box tucked" part="box">
-        <img alt="">
-        <button class="close" title="隱藏（重新整理或從工具列按鈕可再顯示）" aria-label="隱藏">×</button>
+      <div class="box tucked" part="box tucked">
+        <img alt="" part="img">
+        <button class="close" part="close" title="隱藏（重新整理或從工具列按鈕可再顯示）" aria-label="隱藏">×</button>
       </div>`;
     boxEl = shadow.querySelector(".box");
     imgEl = shadow.querySelector("img");
@@ -236,10 +197,11 @@
     if (!host) buildOverlay();
     if (leavingHost === host) leavingHost = null;
     const box = boxEl;
+    // 等樣式到了再浮出來，動畫才會出現
     requestAnimationFrame(() => requestAnimationFrame(() => {
       if (box !== boxEl || leavingHost) return;
       const appearing = box.classList.contains("tucked");
-      box.classList.remove("tucked");
+      setFlag(box, "tucked", false);
       if (appearing) sparkle(box); // 只有真的從角落浮出來時才閃
     }));
   }
@@ -249,6 +211,7 @@
     for (let i = 0; i < n; i++) {
       const s = document.createElement("span");
       s.className = "spark";
+      s.setAttribute("part", "spark");
       s.textContent = i % 3 === 0 ? "✦" : "✧";
       // 集中在右下角一帶（角色是從那裡浮出來的）
       s.style.left = (50 + Math.random() * 55) + "%";
@@ -266,7 +229,7 @@
     const h = host;
     leavingHost = h;
     stopTalking();
-    boxEl.classList.add("tucked");
+    setFlag(boxEl, "tucked", true);
     setTimeout(() => {
       if (leavingHost !== h) return; // 中途又要顯示
       leavingHost = null;
@@ -301,7 +264,7 @@
       if (e.button !== 0) return;
       start = { x: e.clientX, y: e.clientY, right: position.right, bottom: position.bottom };
       boxEl.setPointerCapture(e.pointerId);
-      boxEl.classList.add("dragging");
+      setFlag(boxEl, "dragging", true);
       e.preventDefault();
     });
     boxEl.addEventListener("pointermove", (e) => {
@@ -316,7 +279,7 @@
     const end = () => {
       if (!start) return;
       start = null;
-      boxEl.classList.remove("dragging");
+      setFlag(boxEl, "dragging", false);
       safeStorage(() => chrome.storage.local.set({ position }));
     };
     boxEl.addEventListener("pointerup", end);
@@ -338,13 +301,18 @@
 
   function lockCurrentUrl() {
     if (isLocked()) return;
-    lockedUrls = Object.assign({}, lockedUrls, { [curKey]: Date.now() });
-    const keys = Object.keys(lockedUrls);
-    if (keys.length > LOCK_MAX) {
-      keys.sort((a, b) => lockedUrls[a] - lockedUrls[b]);
-      for (const k of keys.slice(0, keys.length - LOCK_MAX)) delete lockedUrls[k];
-    }
-    safeStorage(() => chrome.storage.local.set({ lockedUrls }));
+    const key = curKey, at = Date.now();
+    lockedUrls = Object.assign({}, lockedUrls, { [key]: at });
+    // 存的時候重讀一次再合併，不會用這個分頁的舊副本蓋掉別的分頁鎖的網址
+    safeStorage(() => chrome.storage.local.get({ lockedUrls: {} }, (l) => {
+      const merged = Object.assign({}, l.lockedUrls || {}, { [key]: at });
+      const keys = Object.keys(merged);
+      if (keys.length > LOCK_MAX) {
+        keys.sort((a, b) => merged[a] - merged[b]);
+        for (const k of keys.slice(0, keys.length - LOCK_MAX)) delete merged[k];
+      }
+      chrome.storage.local.set({ lockedUrls: merged });
+    }));
   }
 
   // 單頁應用（例如聊天網站換對話）網址會變但頁面不重新載入，每秒看一次
@@ -354,7 +322,12 @@
     if (k === curKey) return;
     curKey = k;
     hiddenByUser = false;
-    if (!isLocked()) currentMood = M.FALLBACK;
+    // 不沿用上一個網址（上一段對話）的表情；新內容進來時監看會找到新的標籤
+    currentMood = M.FALLBACK;
+    clearTimeout(calmTimer);
+    calmTimer = null;
+    stopTalking();
+    if (imgEl) setImage(currentMood);
     applyState();
   }
 
@@ -439,6 +412,7 @@
     });
     observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
     urlTimer = setInterval(checkUrlChange, 1000);
+    if (imgEl) setImage(currentMood); // 例如快速關掉又打開：圖層還在，要換回頁面上的表情
   }
 
   function stopWatching() {
@@ -460,7 +434,9 @@
     return typeof v === "boolean" ? v : !!settings.defaultOn;
   }
 
+  let loaded = false; // 設定和鎖定清單讀進來了沒
   function applyState() {
+    if (!loaded) return;
     const shouldWatch = !!settings.enabled && siteAllowed();
     active = shouldWatch;
     if (!shouldWatch) {
@@ -488,6 +464,7 @@
         position = l.position || position;
         if (l.size) settings.size = l.size; // 尺寸存本機；舊版存在同步設定裡的值當預設
         lockedUrls = l.lockedUrls || {};
+        loaded = true;
         applyState();
       });
     });

@@ -21,7 +21,9 @@ m.browser_specific_settings = {
     id: "moodbuddy@lilapp.local",
     strict_min_version: "140.0",
     data_collection_permissions: { required: ["none"] }
-  }
+  },
+  // Android 版 Firefox 要 142 起才認得 data_collection_permissions
+  gecko_android: { strict_min_version: "142.0" }
 };
 // 2. use_dynamic_url 是 Chrome 才有的，Firefox 本來就會用隨機的擴充功能網址
 for (const w of m.web_accessible_resources || []) delete w.use_dynamic_url;
@@ -52,7 +54,10 @@ if (process.argv.includes("--zip")) {
   for (const [name, dir] of [["chrome", src], ["firefox", out]]) {
     const zip = path.join(dist, `moodbuddy-${name}-${m.version}.zip`);
     fs.rmSync(zip, { force: true });
-    execFileSync("pwsh", ["-NoProfile", "-Command", ps], { stdio: "inherit", env: { ...process.env, MB_SRC: dir, MB_ZIP: zip } });
+    // 有 PowerShell 7（pwsh）就用，沒有就用 Windows 內建的 powershell（5.1 也跑得動這段）
+    const opts = { stdio: "inherit", env: { ...process.env, MB_SRC: dir, MB_ZIP: zip } };
+    try { execFileSync("pwsh", ["-NoProfile", "-Command", ps], opts); }
+    catch (e) { if (e.code !== "ENOENT") throw e; execFileSync("powershell", ["-NoProfile", "-Command", ps], opts); }
     console.log(`打包好了：${zip}`);
   }
 }

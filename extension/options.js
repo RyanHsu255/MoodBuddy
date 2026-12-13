@@ -13,7 +13,11 @@
     // 雲端同步（storage.sync）每分鐘只准寫 120 次，超過連其它設定都會寫不進去
     const { size, ...rest } = patch;
     if (size !== undefined) chrome.storage.local.set({ size });
-    if (Object.keys(rest).length) chrome.storage.sync.set(rest);
+    if (Object.keys(rest).length) chrome.storage.sync.set(rest, () => {
+      const err = chrome.runtime.lastError;
+      $("saveErr").hidden = !err;
+      if (err) $("saveErr").textContent = "⚠ 設定沒存進去：" + err.message;
+    });
     render();
   }
 

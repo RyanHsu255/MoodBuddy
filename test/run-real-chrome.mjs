@@ -24,7 +24,10 @@ const profileDir = path.join(tmp, "profile-" + Date.now()); // 每次用全新�
 const server = http.createServer((req, res) => {
   const f = path.join(here, decodeURIComponent(new URL(req.url, "http://x").pathname));
   if (!f.startsWith(here) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+  const headers = { "content-type": "text/html; charset=utf-8" };
+  // csp.html：模擬很嚴格的網站（不准 inline style、圖片只准同網站）
+  if (f.endsWith("csp.html")) headers["content-security-policy"] = "default-src 'none'; style-src 'self'; img-src 'self'; script-src 'self'";
+  res.writeHead(200, headers);
   fs.createReadStream(f).pipe(res);
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
@@ -322,6 +325,18 @@ try {
   check("重新整理後還在同一個位置", rc && Math.abs(rc.right - 300) <= 3 && Math.abs(rc.bottom - 200) <= 3, JSON.stringify(rc));
   await evalIn(opt.sessionId, `chrome.storage.local.set({ lockedUrls: {} })`);
   await sleep(1200);
+
+  // 嚴格 CSP 的網站：樣式和圖都要載得進來，角色在右下角
+  await evalIn(opt.sessionId, `chrome.storage.local.remove("position")`);
+  await send("Page.navigate", { url: pageUrl.replace("test.html", "csp.html") }, S);
+  await sleep(2500);
+  rc = await boxRect(S);
+  check("嚴格 CSP 的網頁 → 角色在視窗右下角（樣式沒被擋）", rc && Math.abs(rc.right - 24) <= 3 && Math.abs(rc.bottom - 24) <= 3, JSON.stringify(rc));
+  o = await overlay(S);
+  check("嚴格 CSP 的網頁 → 表情圖正常（得意）", o && o.mood === "得意" && o.stage === "main", JSON.stringify(o));
+  shots.push(await shot(S, "6-嚴格CSP"));
+  await evalIn(opt.sessionId, `chrome.storage.local.set({ lockedUrls: {} })`);
+  await sleep(800);
 
   // 網路：這個分頁所有請求
   const reqs = events.filter((e) => e.method === "Network.requestWillBeSent" && e.sessionId === S).map((e) => e.params.request.url);

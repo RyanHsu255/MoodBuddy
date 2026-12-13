@@ -7,6 +7,7 @@
 </head>
 <body class="popup">
   <h1>表情小助手</h1>
+  <div class="warn" id="saveErr" hidden></div>
 
   <label class="row switch">
     <span>啟用</span>
@@ -30,7 +31,11 @@
     <button id="showBtn" hidden>重新顯示</button>
     <button id="unlockBtn" hidden>解除這個網址的鎖定</button>
   </div>
-  <div class="muted" id="noScript" hidden>這個分頁不能放表情圖（例如 chrome:// 頁面、擴充功能商店），或是要重新整理一次。</div>
+  <div class="muted" id="noScript" hidden>這個分頁不能放表情圖（例如 chrome:// 或 about: 頁面、擴充功能商店、addons.mozilla.org），或是要重新整理一次。</div>
+  <div id="permBox" hidden>
+    <div class="warn">表情小助手還沒拿到「在網站上執行」的權限，所以網頁上不會出現角色。</div>
+    <button id="permBtn">允許在所有網站執行</button>
+  </div>
 
   <p><a href="options.html" target="_blank">網站清單與更多設定…</a></p>
 

@@ -21,7 +21,10 @@ const EXT_UUID = "6d6f6f64-6275-4464-a979-000000000001";
 const server = http.createServer((req, res) => {
   const f = path.join(here, decodeURIComponent(new URL(req.url, "http://x").pathname));
   if (!f.startsWith(here) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { "content-type": f.endsWith(".html") ? "text/html; charset=utf-8" : "application/octet-stream" });
+  const headers = { "content-type": f.endsWith(".html") ? "text/html; charset=utf-8" : "application/octet-stream" };
+  // csp.html：模擬很嚴格的網站（不准 inline style、圖片只准同網站）
+  if (f.endsWith("csp.html")) headers["content-security-policy"] = "default-src 'none'; style-src 'self'; img-src 'self'; script-src 'self'";
+  res.writeHead(200, headers);
   fs.createReadStream(f).pipe(res);
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
@@ -146,6 +149,14 @@ try {
   const oldSpot = await hitAt(64, 64), newSpot = await hitAt(64 + 150, 64 + 150);
   check("拖曳後重新整理 → 在新位置（舊位置點不到、新位置點得到）", oldSpot !== "MOODBUDDY-OVERLAY" && newSpot === "MOODBUDDY-OVERLAY", JSON.stringify({ oldSpot, newSpot }));
   shots.push(await shot("4-拖曳後重新整理"));
+
+  // 嚴格 CSP 的網站：角色還是要在右下角、圖要出得來（看截圖）
+  await go(`${origin}/csp.html`);
+  await sleep(2500);
+  check("嚴格 CSP 的網頁 → 角色出現", await hostExists());
+  // 前面拖曳過，位置在右下角往左上 150px
+  check("嚴格 CSP 的網頁 → 角色在記住的位置（樣式沒被擋）", (await hitAt(64 + 150, 64 + 150)) === "MOODBUDDY-OVERLAY", await hitAt(64 + 150, 64 + 150));
+  shots.push(await shot("5-嚴格CSP"));
 
   // 網路：外掛沒有發出測試頁以外的請求
   const urls = events.filter((e) => e.method === "network.beforeRequestSent" && e.params.context === ctx).map((e) => e.params.request.url);

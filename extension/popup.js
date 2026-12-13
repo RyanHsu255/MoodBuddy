@@ -32,7 +32,11 @@
     // 雲端同步（storage.sync）每分鐘只准寫 120 次，超過連其它設定都會寫不進去
     const { size, ...rest } = patch;
     if (size !== undefined) chrome.storage.local.set({ size });
-    if (Object.keys(rest).length) chrome.storage.sync.set(rest);
+    if (Object.keys(rest).length) chrome.storage.sync.set(rest, () => {
+      const err = chrome.runtime.lastError;
+      $("saveErr").hidden = !err;
+      if (err) $("saveErr").textContent = "⚠ 設定沒存進去：" + err.message;
+    });
     render();
   }
 
@@ -63,6 +67,7 @@
       if (chrome.runtime.lastError || !res) {
         $("siteBox").hidden = true;
         $("noScript").hidden = false;
+        checkSitePermission();
         return;
       }
       hostKey = res.host;
@@ -75,6 +80,27 @@
       render();
     });
   }
+
+  // Firefox 的 MV3：「在所有網站執行」是使用者可以不給、之後也能關掉的權限。
+  // 沒有這個權限時 content script 根本不會載入，要請使用者按一下重新允許（一定要在點擊裡呼叫）。
+  // Chrome 安裝時就給了，不會走到這裡。
+  const ALL_SITES = { origins: ["<all_urls>"] };
+  function checkSitePermission() {
+    if (typeof browser === "undefined" || !chrome.permissions) return; // 只有 Firefox 需要
+    chrome.permissions.contains(ALL_SITES, (ok) => {
+      void chrome.runtime.lastError;
+      if (ok) return;
+      $("noScript").hidden = true;
+      $("permBox").hidden = false;
+    });
+  }
+  $("permBtn").addEventListener("click", () => {
+    chrome.permissions.request(ALL_SITES, (granted) => {
+      void chrome.runtime.lastError;
+      $("permBox").hidden = !!granted;
+      if (granted) { $("noScript").hidden = false; $("noScript").textContent = "已允許。重新整理網頁後角色就會出現。"; }
+    });
+  });
 
   chrome.storage.sync.get(M.DEFAULTS, (s) => {
     settings = Object.assign({}, M.DEFAULTS, s);
