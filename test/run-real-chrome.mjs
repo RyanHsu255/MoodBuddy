@@ -165,7 +165,7 @@ try {
   await step(`__test.add("完了です {{ドヤ顔}}")`, "得意", "日文 {{ドヤ顔}} → 得意");
   await step(`__test.add("zzz {{sleepy}}")`, "睡覺", "{{sleepy}} → 睡覺");
   await step(`__test.add("好睏 {{打瞌睡}}")`, "睡覺", "{{打瞌睡}} → 睡覺");
-  check("{{打瞌睡}} 標籤也會點頭、飄 Zzz", (await countPart(S, "zzz")) === 3 && (await partOf(S, "img")).includes("sleep"), "zzz=" + (await countPart(S, "zzz")));
+  check("{{打瞌睡}} 標籤也會點頭、飄 Zzz（不另外晃）", (await countPart(S, "zzz")) === 3 && (await partOf(S, "img")).includes("sleep") && !(await partOf(S, "img")).includes("calm"), "zzz=" + (await countPart(S, "zzz")));
   await step(`__test.add("{{ぼーっと}}")`, "發呆", "{{ぼーっと}} → 發呆（Zzz 消失）");
   check("換成別的表情 → Zzz 消失", (await countPart(S, "zzz")) === 0);
   await step(`document.getElementById("split").click()`, "驚訝", "拆在好幾個元素裡的標籤 → 驚訝");
@@ -328,7 +328,7 @@ try {
   await evalIn(opt.sessionId, `chrome.storage.sync.set({ calmSec: 1, idleSec: 1.5, sleepSec: 3.5 })`);
   await evalIn(S, `__test.add("{{開心}}")`);
   await sleep(500);
-  check("閒置測試：先換成開心", (await overlay(S))?.mood === "開心");
+  check("閒置測試：先換成開心（開心也輕輕晃）", (await overlay(S))?.mood === "開心" && (await partOf(S, "img")).includes("calm"), await partOf(S, "img"));
   await sleep(2000); // 1 秒後回到平常
   check("閒置測試：回到平常，輕輕晃", (await overlay(S))?.mood === "平常" && (await partOf(S, "img")).includes("calm"), await partOf(S, "img"));
   await sleep(1900); // 再 1.5 秒 → 發呆

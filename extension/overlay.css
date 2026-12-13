@@ -48,7 +48,7 @@ moodbuddy-overlay::part(close) {
 moodbuddy-overlay:hover::part(close),
 moodbuddy-overlay::part(close):focus-visible { opacity: 1; }
 
-/* 平常：很輕微的晃動（看起來是活的） */
+/* 隨時很輕微的晃動（看起來是活的）；發呆、打瞌睡的動畫寫在後面，會蓋過這個 */
 moodbuddy-overlay::part(calm) {
   transform-origin: 50% 100%;
   animation: moodbuddy-calm 6s ease-in-out infinite;

@@ -101,7 +101,7 @@
     imgEl.dataset.frame = "closed";
     imgEl.dataset.file = fileNames(name)[0];
     imgEl.src = imageUrl(imgEl.dataset.file);
-    setFlag(imgEl, "calm", name === M.FALLBACK); // 平常：輕輕晃
+    setFlag(imgEl, "calm", name !== M.SLEEP); // 隨時輕輕晃（打瞌睡改成點頭；發呆的呼吸動畫會蓋過這個）
     // 睡覺（閒置打瞌睡或 {{打瞌睡}} 標籤）：點頭＋頭上飄 Zzz
     setFlag(imgEl, "sleep", name === M.SLEEP);
     if (name === M.SLEEP) addZzz(); else if (boxEl) boxEl.querySelectorAll(".zzz").forEach((z) => z.remove());

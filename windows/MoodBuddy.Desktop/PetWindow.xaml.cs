@@ -217,10 +217,10 @@ namespace MoodBuddy
             WriteState();
         }
 
-        // 平常：很輕微的晃動（看起來是活的）
+        // 隨時很輕微的晃動（看起來是活的）；打瞌睡改成點頭，發呆有自己的呼吸動畫
         void UpdateCalm()
         {
-            if (mood == Moods.Fallback && idleState.Length == 0)
+            if (mood != Moods.Sleep && idleState.Length == 0)
             {
                 IdleRotate.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty,
                     new DoubleAnimation(-0.5, 0.5, TimeSpan.FromSeconds(3)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase() });
@@ -492,7 +492,7 @@ namespace MoodBuddy
         {
             try
             {
-                var st = new { mood, idle = idleState, calm = mood == Moods.Fallback && idleState.Length == 0, zzz = ZzzLayer.Visibility == Visibility.Visible, shown, hiddenByUser, appMatches, talking = talkTimer.IsEnabled, x = settings.X, y = settings.Y, size = settings.Size, left = Left, top = Top, width = ActualWidth, height = ActualHeight, waWidth = SystemParameters.WorkArea.Width };
+                var st = new { mood, idle = idleState, calm = mood != Moods.Sleep && idleState.Length == 0, zzz = ZzzLayer.Visibility == Visibility.Visible, shown, hiddenByUser, appMatches, talking = talkTimer.IsEnabled, x = settings.X, y = settings.Y, size = settings.Size, left = Left, top = Top, width = ActualWidth, height = ActualHeight, waWidth = SystemParameters.WorkArea.Width };
                 File.WriteAllText(Paths.StateFile, JsonSerializer.Serialize(st), new UTF8Encoding(false));
             }
             catch { }

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "表情小助手 MoodBuddy",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "description": "頁面上出現 {{得意}} 這類表情標籤時，右下角的角色圖就換成那個表情。只讀分頁上已顯示的文字，不連網、不改頁面。",
   "icons": {
     "16": "icons/icon16.png",

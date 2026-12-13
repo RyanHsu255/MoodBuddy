@@ -142,7 +142,7 @@ if (File.Exists(exePath))
     SendHook("Stop", new { hook_event_name = "Stop", last_assistant_message = "做好了 {{得意}}" });
     Thread.Sleep(800);
     st = State();
-    Check("回覆完 → 得意，嘴巴在動", st?["mood"]?.GetValue<string>() == "得意" && st?["talking"]?.GetValue<bool>() == true, st?.ToJsonString() ?? "");
+    Check("回覆完 → 得意，嘴巴在動、輕輕晃", st?["mood"]?.GetValue<string>() == "得意" && st?["talking"]?.GetValue<bool>() == true && st?["calm"]?.GetValue<bool>() == true, st?.ToJsonString() ?? "");
     Thread.Sleep(1700);
     st = State();
     Check("過 2 秒（測試設定）回到平常，輕輕晃", st?["mood"]?.GetValue<string>() == "平常" && st?["calm"]?.GetValue<bool>() == true, st?.ToJsonString() ?? "");
@@ -155,7 +155,7 @@ if (File.Exists(exePath))
     SendHook("Stop", new { hook_event_name = "Stop", last_assistant_message = "好睏 {{打瞌睡}}" });
     Thread.Sleep(1000);
     st = State();
-    Check("回覆 {{打瞌睡}} → 睡覺，飄 Zzz", st?["mood"]?.GetValue<string>() == "睡覺" && st?["zzz"]?.GetValue<bool>() == true, st?.ToJsonString() ?? "");
+    Check("回覆 {{打瞌睡}} → 睡覺，飄 Zzz（不另外晃）", st?["mood"]?.GetValue<string>() == "睡覺" && st?["zzz"]?.GetValue<bool>() == true && st?["calm"]?.GetValue<bool>() == false, st?.ToJsonString() ?? "");
     SendHook("Notification", new { hook_event_name = "Notification" });
     Thread.Sleep(1200);
     st = State();
