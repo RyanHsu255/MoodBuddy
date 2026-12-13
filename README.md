@@ -10,6 +10,9 @@
 When a page shows a mood tag like `{{得意}}`, the character in the bottom-right corner switches to that expression. While text is still streaming in, its mouth moves.
 Made for AI chat pages: ask the AI to end each reply with a mood tag, and the character reacts.
 
+**任何 AI 聊天網頁都能用**：ChatGPT、Gemini、Claude、Grok、DeepSeek… 外掛只看網頁上有沒有 `{{表情}}`，不管是哪家 AI。名稱裡的 Claude Duet 是作者自己搭配的用法。（Windows 桌寵目前只支援 Claude Code。）
+**Works with any AI chat site**: ChatGPT, Gemini, Claude, Grok, DeepSeek… The extension only looks for `{{mood}}` tags on the page, whichever AI wrote them. "Claude Duet" in the store name is just how the author uses it. (The Windows desktop pet currently supports Claude Code only.)
+
 > 提示詞範例 · Prompt example：
 > 「每則回覆的最後一行加上一個表情標籤，例如 `{{開心}}`，可用的有：平常、傲嬌哼、得意、生氣、害羞、驚訝、擔心提醒、開心、無奈、工作中、送達收件、等你拍板、出包了。」
 > "End every reply with one mood tag on its own line, e.g. `{{開心}}`. Available: 平常、傲嬌哼、得意、生氣、害羞、驚訝、擔心提醒、開心、無奈、工作中、送達收件、等你拍板、出包了."

@@ -21,6 +21,8 @@ Both ways need Claude to end each reply with a `{{mood}}` tag. Paste this text i
 可用的有：平常、傲嬌哼、得意、生氣、害羞、驚訝、擔心提醒、開心、無奈、工作中、送達收件、等你拍板、出包了。
 ```
 
+- **任何 AI 聊天網頁**（ChatGPT、Gemini、Claude、Grok…）：貼到那家 AI 的「自訂指示／個人化／個人偏好」設定裡（每個對話都會套用；位置各家不同，通常在設定頁）。外掛不管是哪家 AI，只看網頁上有沒有 `{{表情}}`。
+  **Any AI chat site** (ChatGPT, Gemini, Claude, Grok…): paste it into that AI's *custom instructions / personalization / personal preferences* (usually in Settings). The extension works with any AI — it only looks for `{{mood}}` on the page.
 - **claude.ai 網頁**：設定 → 個人資料 →「個人偏好」（每個對話都會套用）。
   **claude.ai**: Settings → Profile → *Personal preferences* (applies to every chat).
 - **Claude Code**：貼到 `~/.claude/CLAUDE.md`（所有專案）或專案裡的 `CLAUDE.md`。桌寵設定頁的「複製提示詞」按鈕會幫你複製。
