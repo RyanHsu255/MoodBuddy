@@ -321,7 +321,7 @@ try {
   check("發呆時有呼吸輕晃動畫", await evalIn(S, `true`) && (await partOf(S, "img")).includes("idle"), await partOf(S, "img"));
   await sleep(2400); // 3.5 秒 → 打瞌睡
   o = await overlay(S);
-  check("再久一點 → 打瞌睡（睡覺，冒 Zzz）", o && o.mood === "睡覺" && (await partOf(S, "img")).includes("sleep") && (await countPart(S, "zzz")) === 3, JSON.stringify(o) + " zzz=" + (await countPart(S, "zzz")));
+  check("再久一點 → 打瞌睡（換成 睡覺.png，不另外飄 Zzz）", o && o.mood === "睡覺" && o.stage === "main" && (await partOf(S, "img")).includes("sleep") && (await countPart(S, "zzz")) === 0, JSON.stringify(o) + " zzz=" + (await countPart(S, "zzz")));
   shots.push(await shot(S, "7-打瞌睡"));
   await evalIn(S, `__test.add("醒醒 {{驚訝}}")`);
   await sleep(800);

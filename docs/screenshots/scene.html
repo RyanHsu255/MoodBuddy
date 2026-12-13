@@ -90,11 +90,10 @@ const pet = (file, style = "") => `<img class="pet" src="${IMG}${encodeURICompon
 if (scene === "1") st.innerHTML = chat(T.q1, T.a1, tagOf("開心")) + pet("開心");
 if (scene === "2") st.innerHTML = chat(T.q2, T.a2, tagOf("得意")) + pet("得意");
 if (scene === "3") st.innerHTML = `<div class="grid">${ZH.map((z, i) => `<figure><div class="ph"><img src="${IMG}${encodeURIComponent(z)}.png"></div><figcaption>${T.names[i]}${lang === "zh" ? "" : `<small>${z}</small>`}</figcaption></figure>`).join("")}</div>`;
-if (scene === "4") st.innerHTML = pet("平常", "height:640px;right:auto;left:20px;bottom:-30px")
-  + pet("發呆", "height:660px;right:auto;left:420px;bottom:-30px")
-  + pet("平常", "height:640px;right:10px;bottom:-30px;transform:rotate(4deg) translateY(10px)")
-  + `<div class="zzz" style="right:120px;top:250px">z</div><div class="zzz" style="right:80px;top:195px;font-size:58px">Z</div><div class="zzz" style="right:36px;top:170px;font-size:72px">Z</div>`
-  + T.st.map((x, i) => `<div class="lab" style="left:${[110, 520, 940][i]}px">${x}</div>`).join("");
+if (scene === "4") st.innerHTML = pet("平常", "height:600px;right:auto;left:-10px;bottom:-30px")
+  + pet("發呆", "height:610px;right:auto;left:395px;bottom:-30px")
+  + pet("睡覺", "height:610px;right:auto;left:800px;bottom:-30px")
+  + T.st.map((x, i) => `<div class="lab" style="left:${[90, 500, 950][i]}px">${x}</div>`).join("");
 if (scene === "5") st.innerHTML = `<div class="card"><h2>${T.privH}</h2><ul style="padding:0;margin:0">${T.priv.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><span class="perm">${T.perm}</span></div>` + pet("平常");
 </script>
 </body></html>

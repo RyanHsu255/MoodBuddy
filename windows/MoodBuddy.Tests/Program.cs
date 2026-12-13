@@ -150,7 +150,7 @@ if (File.Exists(exePath))
     Check("平常再過 1 秒 → 發呆", st?["idle"]?.GetValue<string>() == "idle" && st?["zzz"]?.GetValue<bool>() == false, st?.ToJsonString() ?? "");
     Thread.Sleep(3000);
     st = State();
-    Check("4 秒 → 打瞌睡，冒 Zzz", st?["idle"]?.GetValue<string>() == "sleep" && st?["zzz"]?.GetValue<bool>() == true, st?.ToJsonString() ?? "");
+    Check("4 秒 → 打瞌睡（有睡覺圖，不另外飄 Zzz）", st?["idle"]?.GetValue<string>() == "sleep" && st?["zzz"]?.GetValue<bool>() == false, st?.ToJsonString() ?? "");
     SendHook("Notification", new { hook_event_name = "Notification" });
     Thread.Sleep(1200);
     st = State();
