@@ -4,7 +4,7 @@
 MoodBuddy – Mood Companion for AI Chat
 
 ## Short description (Chrome ≤132 / AMO ≤250)
-A corner character that changes its expression when an AI reply has a mood tag like {{happy}}. Works with any AI chat.
+A corner character that reacts to mood tags like {{happy}} in ChatGPT, Claude or any AI chat reply. No network, no data collection.
 
 AMO version (≤250): A little character in the corner that reacts to mood tags like {{happy}} in replies from ChatGPT, Gemini, Claude or any AI chat. No network access, no data collection.
 
@@ -14,7 +14,8 @@ AMO version (≤250): A little character in the corner that reacts to mood tags 
 **How to use it**
 Add one line to your AI's custom instructions / personal preferences: "End every reply with one mood tag on its own line, e.g. {{happy}}." From then on, the character reacts to every reply.
 
-**Works with any AI**
+**Tested on ChatGPT and Claude — works with any AI**
+On ChatGPT: Settings → Personalization → Custom instructions, paste the line above.
 ChatGPT, Gemini, Claude, Grok, DeepSeek… The extension only looks for mood tags on the page, whichever AI wrote them. Tags work in English, Japanese or Chinese, and English is case-insensitive ({{happy}} = {{Happy}} = {{うれしい}} = {{開心}}).
 
 **Features**
@@ -34,7 +35,7 @@ Open source (MIT): https://github.com/RyanHsu255/MoodBuddy
 
 ## Screenshot captions
 1. Reply ends with {{happy}} — the character smiles
-2. Works with ChatGPT, Gemini, Claude… any AI
+2. Works on ChatGPT too — the character reacts as the reply arrives
 3. 13 moods, tags in English, Japanese or Chinese
 4. Idles, dozes off, and wakes up on the next reply
 5. No network, no data collection — just the storage permission
