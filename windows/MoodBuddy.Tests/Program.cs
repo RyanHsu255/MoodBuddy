@@ -78,6 +78,18 @@ var un = HookInstaller.Uninstall(twice);
 Check("移除後：只剩別人的 hook", !HookInstaller.IsInstalled(un) && un.Contains("echo 別人的") && !un.Contains("--hook"));
 Check("空設定檔也能安裝", HookInstaller.IsInstalled(HookInstaller.Install("", exe)));
 
+// ---- 同時讀寫：桌寵讀的時候 hook 也要寫得進去 ----
+MoodMessage.Write(new MoodMessage { Mood = "開心" });
+using (var holder = new FileStream(Paths.MoodFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+{
+    MoodMessage.Write(new MoodMessage { Mood = "生氣" });
+}
+Check("別人正在讀 mood.json 時，hook 照樣寫得進去", MoodMessage.Read()?.Mood == "生氣");
+using (var oldStyle = new FileStream(Paths.MoodFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+    Check("讀檔不擋別人（SharedFile.ReadAllText）", JsonSerializer.Deserialize<MoodMessage>(SharedFile.ReadAllText(Paths.MoodFile))?.Mood == "生氣");
+Check("存設定失敗不丟例外（回 false）", ((Func<bool>)(() => { try { var bad = new Settings(); Environment.SetEnvironmentVariable("MOODBUDDY_DATA", Path.Combine(tmp, "x\0bad")); var r = bad.Save(); return r == false || r == true; } catch { return false; } finally { Environment.SetEnvironmentVariable("MOODBUDDY_DATA", tmp); } }))());
+File.Delete(Paths.MoodFile);
+
 // ---- 實際啟動桌寵 ----
 var exePath = args.Length > 0 ? Path.GetFullPath(args[0]) : "";
 if (File.Exists(exePath))
@@ -100,6 +112,13 @@ if (File.Exists(exePath))
     double right = st == null ? -1 : (wa.Right / scale) - (st["left"]!.GetValue<double>() + st["width"]!.GetValue<double>());
     double bottom = st == null ? -1 : (wa.Bottom / scale) - (st["top"]!.GetValue<double>() + st["height"]!.GetValue<double>());
     Check("位置在螢幕工作區右下角（離右邊、下面各 24）", Math.Abs(right - 24) <= 2 && Math.Abs(bottom - 24) <= 2, $"right={right:0.#} bottom={bottom:0.#}");
+
+    pet.Kill(); pet.WaitForExit(3000);
+    // hook 先寫了「工作中」才把桌寵叫起來 → 桌寵一開就要是工作中（不是平常）
+    MoodMessage.Write(new MoodMessage { Mood = "工作中" });
+    pet = Process.Start(new ProcessStartInfo(exePath) { UseShellExecute = false, Environment = { ["MOODBUDDY_DATA"] = tmp } })!;
+    Thread.Sleep(2500);
+    Check("被 hook 叫起來時，接著顯示剛剛的表情（工作中）", State()?["mood"]?.GetValue<string>() == "工作中", State()?.ToJsonString() ?? "");
 
     var second = Process.Start(new ProcessStartInfo(exePath) { UseShellExecute = false, Environment = { ["MOODBUDDY_DATA"] = tmp } })!;
     Check("重複開啟：第二個馬上結束（只會有一隻）", second.WaitForExit(5000));

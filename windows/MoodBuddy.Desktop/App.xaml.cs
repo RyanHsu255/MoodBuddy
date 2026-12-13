@@ -48,7 +48,8 @@ namespace MoodBuddy
             if (Settings.Load().AutoStartFromHook && !Mutex.TryOpenExisting(MutexName, out _))
             {
                 var exe = Environment.ProcessPath;
-                if (exe != null) Process.Start(new ProcessStartInfo(exe) { UseShellExecute = false });
+                // UseShellExecute=true：新程式不繼承 hook 的 stdout／stderr，Claude Code 才不會一直等它結束
+                if (exe != null) Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true });
             }
         }
 

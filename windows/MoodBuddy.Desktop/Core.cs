@@ -63,6 +63,8 @@ namespace MoodBuddy
         public double X { get; set; } = 24;
         public double Y { get; set; } = 24;
         public bool PositionSaved { get; set; }
+        /// <summary>位置是相對哪台螢幕（螢幕的裝置名稱）；空白＝主螢幕。</summary>
+        public string Monitor { get; set; } = "";
         public int CalmSec { get; set; } = 30;
         public bool Talk { get; set; } = true;
 
@@ -88,20 +90,55 @@ namespace MoodBuddy
             try
             {
                 if (File.Exists(Paths.SettingsFile))
-                    return JsonSerializer.Deserialize<Settings>(File.ReadAllText(Paths.SettingsFile)) ?? new Settings();
+                    return JsonSerializer.Deserialize<Settings>(SharedFile.ReadAllText(Paths.SettingsFile)) ?? new Settings();
             }
             catch { /* 壞掉的設定檔就用預設值 */ }
             return new Settings();
         }
 
-        public void Save()
-        {
-            var tmp = Paths.SettingsFile + ".tmp";
-            File.WriteAllText(tmp, JsonSerializer.Serialize(this, Json), new UTF8Encoding(false));
-            File.Move(tmp, Paths.SettingsFile, true);
-        }
+        /// <summary>存檔；失敗（檔案被占用、磁碟滿）回 false，不丟例外。</summary>
+        public bool Save() =>
+            SharedFile.WriteAtomic(Paths.SettingsFile, JsonSerializer.Serialize(this, Json));
 
         public Settings Clone() => JsonSerializer.Deserialize<Settings>(JsonSerializer.Serialize(this))!;
+    }
+
+    /// <summary>桌寵和 hook 會同時讀寫同一個檔：讀的時候不擋別人寫，寫的時候先寫暫存檔再換上去，被占用就重試。</summary>
+    public static class SharedFile
+    {
+        public static string ReadAllText(string path)
+        {
+            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var sr = new StreamReader(fs, Encoding.UTF8);
+            return sr.ReadToEnd();
+        }
+
+        public static bool WriteAtomic(string path, string text)
+        {
+            var tmp = path + "." + Environment.ProcessId + "." + Guid.NewGuid().ToString("N")[..8] + ".tmp";
+            try
+            {
+                File.WriteAllText(tmp, text, new UTF8Encoding(false));
+                for (int i = 0; i < 10; i++)
+                {
+                    try { File.Move(tmp, path, true); return true; }
+                    catch (IOException) { System.Threading.Thread.Sleep(30); }
+                    catch (UnauthorizedAccessException) { System.Threading.Thread.Sleep(30); }
+                }
+                // 一直換不上去（別人開著檔案不放）→ 直接覆寫原檔內容。
+                // 讀到寫一半的內容會解析失敗，下一次輪詢就會讀到完整的。
+                using (var fs = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete))
+                using (var sw = new StreamWriter(fs, new UTF8Encoding(false)))
+                    sw.Write(text);
+                try { File.Delete(tmp); } catch { }
+                return true;
+            }
+            catch
+            {
+                try { File.Delete(tmp); } catch { }
+                return false;
+            }
+        }
     }
 
     /// <summary>前景視窗符不符合「只在特定 app 顯示」的規則。</summary>
@@ -137,14 +174,12 @@ namespace MoodBuddy
         public static void Write(MoodMessage m)
         {
             m.Time = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            var tmp = Paths.MoodFile + "." + Environment.ProcessId + ".tmp";
-            File.WriteAllText(tmp, JsonSerializer.Serialize(m), new UTF8Encoding(false));
-            File.Move(tmp, Paths.MoodFile, true);
+            SharedFile.WriteAtomic(Paths.MoodFile, JsonSerializer.Serialize(m));
         }
 
         public static MoodMessage? Read()
         {
-            try { return JsonSerializer.Deserialize<MoodMessage>(File.ReadAllText(Paths.MoodFile)); }
+            try { return JsonSerializer.Deserialize<MoodMessage>(SharedFile.ReadAllText(Paths.MoodFile)); }
             catch { return null; }
         }
     }

@@ -60,8 +60,14 @@
 
     <GroupBox Header="在哪裡顯示">
       <StackPanel>
-        <CheckBox x:Name="OnlyInApps" Content="只在特定 app 是前景視窗時顯示" Checked="OnChanged" Unchecked="OnChanged"/>
-        <Grid Margin="20,6,0,0">
+        <RadioButton x:Name="ShowAlways" GroupName="where" Content="永遠顯示（隨時都能點兩下開 Duet）" Checked="OnChanged"/>
+        <RadioButton x:Name="OnlyInApps" GroupName="where" Content="只在選定的 app 是前景視窗時顯示" Margin="0,4,0,0" Checked="OnChanged"/>
+        <DockPanel Margin="20,6,0,0">
+          <TextBlock Text="從開著的視窗選：" VerticalAlignment="Center" DockPanel.Dock="Left"/>
+          <Button x:Name="AddAppBtn" Content="加入" Padding="10,2" Margin="6,0,0,0" DockPanel.Dock="Right" Click="OnAddApp"/>
+          <ComboBox x:Name="OpenApps" DropDownOpened="OnAppsDropDown" DisplayMemberPath="Label"/>
+        </DockPanel>
+        <Grid x:Name="AppRules" Margin="20,6,0,0">
           <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
           <StackPanel>
             <TextBlock Text="程式名稱（一行一個）"/>
@@ -72,7 +78,7 @@
             <TextBox x:Name="Titles" Height="70" AcceptsReturn="True" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" TextChanged="OnChanged"/>
           </StackPanel>
         </Grid>
-        <TextBlock Style="{StaticResource Hint}" Margin="20,4,0,0" Text="任何一條符合就顯示。預設：Claude App（程式名稱 claude），或標題含「Claude」的視窗（例如 Chrome 開 claude.ai）。終端機跑 Claude Code 可以加 WindowsTerminal。"/>
+        <TextBlock Style="{StaticResource Hint}" Margin="20,4,0,0" Text="選「只在選定的 app」時，下面任何一條符合就顯示。預設：Claude App（程式名稱 claude），或標題含「Claude」的視窗（例如 Chrome 開 claude.ai）。終端機跑 Claude Code 可以加 WindowsTerminal。"/>
         <TextBlock Style="{StaticResource Hint}" Margin="20,2,0,0" x:Name="LastFg"/>
       </StackPanel>
     </GroupBox>

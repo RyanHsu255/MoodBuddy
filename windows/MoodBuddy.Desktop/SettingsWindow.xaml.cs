@@ -39,7 +39,7 @@ namespace MoodBuddy
             SizeOut.Text = s.Size + " px";
             PosX.Text = s.X.ToString();
             PosY.Text = s.Y.ToString();
-            PosNote.Text = (s.PositionSaved ? "已儲存。" : "還沒拖過，用預設值。") + "基準點是螢幕右下角：X＝離右邊多遠，Y＝離下面（工作列上緣）多遠。拖動桌寵放開就會存，這裡的數字跟著變。";
+            ShowPosNote(s);
             CalmSec.Text = s.CalmSec.ToString();
             Talk.IsChecked = s.Talk;
             ActUrl.IsChecked = s.DoubleClickAction == "url";
@@ -49,11 +49,16 @@ namespace MoodBuddy
             Browser.Text = s.Browser;
             RunPath.Text = s.DoubleClickRun;
             OnlyInApps.IsChecked = s.OnlyInApps;
+            ShowAlways.IsChecked = !s.OnlyInApps;
+            UpdateAppRulesEnabled();
             Procs.Text = string.Join(Environment.NewLine, s.AppProcesses);
             Titles.Text = string.Join(Environment.NewLine, s.AppTitleKeywords);
             AutoStart.IsChecked = s.AutoStartFromHook;
             loading = false;
         }
+
+        void ShowPosNote(Settings s) =>
+            PosNote.Text = (s.PositionSaved ? "已儲存。" : "還沒拖過，用預設值。") + "基準點是桌寵所在螢幕的右下角：X＝離右邊多遠，Y＝離下面（工作列上緣）多遠。拖動桌寵放開就會存，這裡的數字跟著變。";
 
         /// <summary>拖動桌寵後，位置欄跟著更新。</summary>
         public void RefreshPosition(Settings s)
@@ -74,7 +79,8 @@ namespace MoodBuddy
             SizeOut.Text = s.Size + " px";
             if (double.TryParse(PosX.Text, out var x)) s.X = x;
             if (double.TryParse(PosY.Text, out var y)) s.Y = y;
-            if (sender == PosX || sender == PosY) s.PositionSaved = true;
+            var old = pet.CurrentSettings;
+            if (s.X != old.X || s.Y != old.Y) s.PositionSaved = true; // 數字真的改了才算存過
             if (int.TryParse(CalmSec.Text, out var c)) s.CalmSec = Math.Clamp(c, 0, 3600);
             s.Talk = Talk.IsChecked == true;
             s.DoubleClickAction = ActRun.IsChecked == true ? "run" : ActNone.IsChecked == true ? "none" : "url";
@@ -82,15 +88,65 @@ namespace MoodBuddy
             s.Browser = Browser.Text.Trim();
             s.DoubleClickRun = RunPath.Text.Trim();
             s.OnlyInApps = OnlyInApps.IsChecked == true;
+            UpdateAppRulesEnabled();
             s.AppProcesses = Lines(Procs.Text);
             s.AppTitleKeywords = Lines(Titles.Text);
             s.AutoStartFromHook = AutoStart.IsChecked == true;
-            s.Save();
+            if (!s.Save()) HookStatus.Text = "⚠ 設定沒存成功（檔案被占用？），再改一次試試。";
+            ShowPosNote(s);
             pet.ApplySettings(s);
         }
 
         static System.Collections.Generic.List<string> Lines(string t) =>
             t.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0).ToList();
+
+        void UpdateAppRulesEnabled()
+        {
+            var on = OnlyInApps.IsChecked == true;
+            AppRules.IsEnabled = on; OpenApps.IsEnabled = on; AddAppBtn.IsEnabled = on;
+        }
+
+        // 「從開著的視窗選」：列出現在有視窗的程式
+        public record OpenApp(string Process, string Title) { public string Label => $"{Process}　—　{(Title.Length > 40 ? Title[..40] + "…" : Title)}"; }
+
+        delegate bool EnumProc(IntPtr h, IntPtr l);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+        [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder sb, int max);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+
+        void OnAppsDropDown(object? sender, EventArgs e)
+        {
+            var me = (uint)Environment.ProcessId;
+            var list = new System.Collections.Generic.List<OpenApp>();
+            var names = new System.Collections.Generic.Dictionary<uint, string>();
+            EnumWindows((h, _) =>
+            {
+                if (!IsWindowVisible(h)) return true;
+                var sb = new StringBuilder(256);
+                GetWindowText(h, sb, sb.Capacity);
+                if (sb.Length == 0) return true;
+                GetWindowThreadProcessId(h, out var pid);
+                if (pid == me) return true;
+                if (!names.TryGetValue(pid, out var name))
+                {
+                    try { using var p = System.Diagnostics.Process.GetProcessById((int)pid); name = p.ProcessName; } catch { name = ""; }
+                    names[pid] = name;
+                }
+                if (name.Length > 0) list.Add(new OpenApp(name, sb.ToString()));
+                return true;
+            }, IntPtr.Zero);
+            OpenApps.ItemsSource = list.GroupBy(a => a.Process, StringComparer.OrdinalIgnoreCase).Select(g => g.First())
+                                       .OrderBy(a => a.Process, StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        void OnAddApp(object sender, RoutedEventArgs e)
+        {
+            if (OpenApps.SelectedItem is not OpenApp a) return;
+            var procs = Lines(Procs.Text);
+            if (!procs.Contains(a.Process, StringComparer.OrdinalIgnoreCase))
+                Procs.Text = string.Join(Environment.NewLine, procs.Append(a.Process)); // TextChanged 會自動存
+        }
 
         void OnResetPos(object sender, RoutedEventArgs e) => pet.ResetPosition();
 

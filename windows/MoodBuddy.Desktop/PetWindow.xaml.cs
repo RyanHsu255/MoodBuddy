@@ -22,6 +22,7 @@ namespace MoodBuddy
         bool shown;              // 目前是否顯示（動畫目標）
         bool hiddenByUser;       // 右鍵「先隱藏」：下一個表情再出來
         bool appMatches = true;  // 前景 app 符不符合規則
+        bool forcedShow;         // 系統匣「顯示」：不管 app 規則，直到按「先隱藏」
         long lastMoodTime;
         bool talkOpen;
         DateTime talkUntil;
@@ -50,8 +51,13 @@ namespace MoodBuddy
 
             // 開啟時接著上次的表情（太舊的就用平常）
             var last = MoodMessage.Read();
-            if (last != null) lastMoodTime = last.Time;
-            SetMood(Moods.Fallback, false);
+            if (last != null)
+            {
+                lastMoodTime = last.Time;
+                var age = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - last.Time;
+                SetMood(age >= 0 && age < 60_000 ? last.Mood : Moods.Fallback, false); // 1 分鐘內的才接著用
+            }
+            else SetMood(Moods.Fallback, false);
 
             Loaded += (_, _) =>
             {
@@ -81,9 +87,21 @@ namespace MoodBuddy
         }
 
         // 基準點：螢幕工作區（不含工作列）右下角；X＝離右邊、Y＝離下面
+        /// <summary>某台螢幕的工作區（不含工作列），換算成 WPF 的座標單位。</summary>
+        Rect WorkAreaOf(Forms.Screen scr)
+        {
+            var m = PresentationSource.FromVisual(this)?.CompositionTarget?.TransformFromDevice ?? System.Windows.Media.Matrix.Identity;
+            var r = scr.WorkingArea;
+            return new Rect(m.Transform(new Point(r.Left, r.Top)), m.Transform(new Point(r.Right, r.Bottom)));
+        }
+
+        // 記住的那台螢幕；拔掉了就用主螢幕
+        Forms.Screen SavedScreen() =>
+            Array.Find(Forms.Screen.AllScreens, s => s.DeviceName == settings.Monitor) ?? Forms.Screen.PrimaryScreen!;
+
         void PlaceWindow()
         {
-            var wa = SystemParameters.WorkArea;
+            var wa = WorkAreaOf(SavedScreen());
             double w = ActualWidth > 0 ? ActualWidth : settings.Size, h = ActualHeight > 0 ? ActualHeight : settings.Size;
             var x = Math.Clamp(settings.X, -w + 40, wa.Width - 40);
             var y = Math.Clamp(settings.Y, -h + 40, wa.Height - 40);
@@ -215,23 +233,22 @@ namespace MoodBuddy
 
         void CheckForeground()
         {
-            if (!settings.OnlyInApps) { appMatches = true; UpdateVisibility(); return; }
             var h = GetForegroundWindow();
-            if (h == IntPtr.Zero) return;
+            if (h == IntPtr.Zero) { if (!settings.OnlyInApps) { appMatches = true; UpdateVisibility(); } return; }
             GetWindowThreadProcessId(h, out var pid);
-            if (pid == Environment.ProcessId) return; // 點到桌寵自己或設定視窗：維持原狀
+            if (pid == Environment.ProcessId) { if (!settings.OnlyInApps) { appMatches = true; UpdateVisibility(); } return; } // 點到桌寵自己或設定視窗：維持原狀
             string name = "";
             try { using var p = Process.GetProcessById((int)pid); name = p.ProcessName; } catch { }
             var sb = new StringBuilder(512);
             GetWindowText(h, sb, sb.Capacity);
             LastForeground = (name, sb.ToString());
-            appMatches = AppFilter.Matches(settings, name, sb.ToString());
+            appMatches = !settings.OnlyInApps || AppFilter.Matches(settings, name, sb.ToString());
             UpdateVisibility();
         }
 
         void UpdateVisibility()
         {
-            var want = appMatches && !hiddenByUser;
+            var want = (appMatches || forcedShow) && !hiddenByUser;
             if (want == shown) return;
             shown = want;
             // 從右下角浮出來／縮回去
@@ -250,9 +267,12 @@ namespace MoodBuddy
             if (e.ClickCount == 2) { DoDoubleClick(); return; }
             try { DragMove(); } catch { return; }
             // 放開後記住位置（以右下角為基準）
-            var wa = SystemParameters.WorkArea;
-            settings.X = Math.Round(wa.Right - (Left + ActualWidth));
-            settings.Y = Math.Round(wa.Bottom - (Top + ActualHeight));
+            var scr = Forms.Screen.FromHandle(new WindowInteropHelper(this).Handle);
+            var wa = WorkAreaOf(scr);
+            var nx = Math.Round(wa.Right - (Left + ActualWidth));
+            var ny = Math.Round(wa.Bottom - (Top + ActualHeight));
+            if (nx == settings.X && ny == settings.Y && scr.DeviceName == SavedScreen().DeviceName) return; // 只是點一下，沒拖動
+            settings.X = nx; settings.Y = ny; settings.Monitor = scr.DeviceName;
             settings.PositionSaved = true;
             settings.Save();
             settingsWin?.RefreshPosition(settings);
@@ -303,14 +323,14 @@ namespace MoodBuddy
 
         public void ResetPosition()
         {
-            settings.X = 24; settings.Y = 24; settings.PositionSaved = false;
+            settings.X = 24; settings.Y = 24; settings.Monitor = ""; settings.PositionSaved = false;
             settings.Save();
             PlaceWindow();
             settingsWin?.RefreshPosition(settings);
         }
 
         void OnResetPos(object sender, RoutedEventArgs e) => ResetPosition();
-        void OnHide(object sender, RoutedEventArgs e) { hiddenByUser = true; UpdateVisibility(); }
+        void OnHide(object sender, RoutedEventArgs e) { hiddenByUser = true; forcedShow = false; UpdateVisibility(); }
         void OnExit(object sender, RoutedEventArgs e) => Application.Current.Shutdown();
 
         void SetupTray()
@@ -324,7 +344,7 @@ namespace MoodBuddy
             catch { }
             tray = new Forms.NotifyIcon { Icon = icon ?? System.Drawing.SystemIcons.Application, Text = "表情小助手", Visible = true };
             var menu = new Forms.ContextMenuStrip();
-            menu.Items.Add("顯示", null, (_, _) => Dispatcher.Invoke(() => { hiddenByUser = false; appMatches = true; UpdateVisibility(); }));
+            menu.Items.Add("顯示", null, (_, _) => Dispatcher.Invoke(() => { hiddenByUser = false; forcedShow = true; UpdateVisibility(); }));
             menu.Items.Add("設定…", null, (_, _) => Dispatcher.Invoke(OpenSettings));
             menu.Items.Add("回到右下角", null, (_, _) => Dispatcher.Invoke(ResetPosition));
             menu.Items.Add(new Forms.ToolStripSeparator());
