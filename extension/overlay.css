@@ -48,7 +48,43 @@ moodbuddy-overlay::part(close) {
 moodbuddy-overlay:hover::part(close),
 moodbuddy-overlay::part(close):focus-visible { opacity: 1; }
 
+/* 發呆：微微呼吸、輕輕晃 */
+moodbuddy-overlay::part(idle) {
+  transform-origin: 50% 100%;
+  animation: moodbuddy-breathe 4.5s ease-in-out infinite;
+}
+@keyframes moodbuddy-breathe {
+  0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+  25%      { transform: translateY(-1px) scale(1.012) rotate(-1.2deg); }
+  50%      { transform: translateY(-2px) scale(1.02) rotate(0deg); }
+  75%      { transform: translateY(-1px) scale(1.012) rotate(1.2deg); }
+}
+/* 打瞌睡：頭慢慢點一下、頭上飄 Zzz */
+moodbuddy-overlay::part(sleep) {
+  transform-origin: 50% 100%;
+  animation: moodbuddy-nod 3.2s ease-in-out infinite;
+}
+@keyframes moodbuddy-nod {
+  0%, 60%, 100% { transform: rotate(0deg) translateY(0); }
+  75%           { transform: rotate(2.5deg) translateY(3px); }
+  85%           { transform: rotate(1.5deg) translateY(2px); }
+}
+moodbuddy-overlay::part(zzz) {
+  position: absolute; top: 12%; right: 18%;
+  pointer-events: none; line-height: 1;
+  font: bold 20px/1 sans-serif; color: #7a8cff;
+  text-shadow: 0 0 4px #fff;
+  opacity: 0;
+  animation: moodbuddy-zzz 2.7s ease-out infinite;
+}
+@keyframes moodbuddy-zzz {
+  0%   { opacity: 0; transform: translate(0, 0) scale(.6); }
+  20%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(18px, -40px) scale(1.3); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  moodbuddy-overlay::part(idle), moodbuddy-overlay::part(sleep) { animation: none; }
   moodbuddy-overlay::part(box) { transition: opacity .3s; }
   moodbuddy-overlay::part(tucked) { transform: none; }
   moodbuddy-overlay::part(spark) { display: none; }

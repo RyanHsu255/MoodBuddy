@@ -23,11 +23,16 @@ var MOODBUDDY = {
     "出包了": ["oops", "error", "failed"]
   },
   FALLBACK: "平常",
+  // 閒置時用的圖（不是標籤表情；沒有這兩張圖就用平常的圖加動畫）
+  IDLE: "發呆",
+  SLEEP: "睡覺",
   DEFAULTS: {
     enabled: true,      // 總開關
     size: 160,          // 圖片寬度（px）
     calmSec: 30,        // 換表情後，頁面文字停下來幾秒就回到「平常」（0＝不回）
     talk: true,        // 文字還在出來時嘴巴會動（需要 <表情>_open.png）
+    idleSec: 60,        // 平常、文字沒在動多久開始發呆（0＝不發呆）
+    sleepSec: 300,      // 多久開始打瞌睡（0＝不打瞌睡）
     defaultOn: true,    // 不在清單裡的網站要不要顯示
     sites: {}           // { "claude.ai": true, "example.com": false }
   },

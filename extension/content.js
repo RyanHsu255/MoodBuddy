@@ -117,7 +117,55 @@
     imgEl.src = imageUrl(want === "open" ? base + "_open" : base);
   }
 
+  // ---------- 發呆／打瞌睡 ----------
+  // 角色是「平常」、頁面文字沒在動：idleSec 秒後發呆，sleepSec 秒後打瞌睡。
+  // 有 發呆.png／睡覺.png 就換圖，沒有就用平常的圖加動畫（呼吸輕晃／點頭冒 Zzz）。
+  // 有新文字、新表情就馬上醒來。
+  let idleTimer = null, sleepTimer = null, idleState = "";
+  function clearIdleTimers() {
+    clearTimeout(idleTimer); clearTimeout(sleepTimer);
+    idleTimer = sleepTimer = null;
+  }
+  function scheduleIdle() {
+    clearIdleTimers();
+    if (idleState) wakeUp();
+    if (!active || currentMood !== M.FALLBACK) return;
+    const a = Number(settings.idleSec) || 0, b = Number(settings.sleepSec) || 0;
+    if (a > 0) idleTimer = setTimeout(() => enterIdle("idle"), a * 1000);
+    if (b > 0) sleepTimer = setTimeout(() => enterIdle("sleep"), b * 1000);
+  }
+  function enterIdle(state) {
+    if (!imgEl || currentMood !== M.FALLBACK) return;
+    idleState = state;
+    stopTalking();
+    setFlag(imgEl, "idle", state === "idle");
+    setFlag(imgEl, "sleep", state === "sleep");
+    boxEl.querySelectorAll(".zzz").forEach((z) => z.remove());
+    if (state === "sleep") {
+      for (let i = 0; i < 3; i++) {
+        const z = document.createElement("span");
+        z.className = "zzz";
+        z.setAttribute("part", "zzz");
+        z.textContent = "z";
+        z.style.animationDelay = (i * 0.9) + "s";
+        boxEl.appendChild(z);
+      }
+    }
+    setImage(state === "sleep" ? M.SLEEP : M.IDLE); // 沒有這張圖會自動改用平常
+  }
+  function wakeUp() {
+    if (!idleState) return;
+    idleState = "";
+    if (imgEl) {
+      setFlag(imgEl, "idle", false);
+      setFlag(imgEl, "sleep", false);
+      boxEl.querySelectorAll(".zzz").forEach((z) => z.remove());
+      setImage(currentMood);
+    }
+  }
+
   function noteTextActivity() {
+    scheduleIdle(); // 有文字在動 → 醒來、重新計時
     if (!settings.talk || !imgEl) return;
     lastTextActivity = Date.now();
     if (talkTimer) return;
@@ -328,6 +376,7 @@
     stopTalking();
     if (imgEl) setImage(currentMood);
     applyState();
+    scheduleIdle();
   }
 
   // ---------- 監看 ----------
@@ -365,16 +414,20 @@
     if (currentMood === M.FALLBACK) return;
     currentMood = M.FALLBACK;
     setImage(currentMood);
+    scheduleIdle();
   }
 
   function foundTag(rawName) {
     checkUrlChange();
     const mood = normalizeMood(rawName);
-    if (mood !== currentMood) {
+    if (mood !== currentMood || idleState) {
       currentMood = mood;
+      idleState = "";
+      if (imgEl) { setFlag(imgEl, "idle", false); setFlag(imgEl, "sleep", false); boxEl.querySelectorAll(".zzz").forEach((z) => z.remove()); }
       setImage(mood);
     }
     scheduleCalm();
+    scheduleIdle();
     if (!isLocked()) {
       lockCurrentUrl();
       applyState(); // 第一次出現標籤 → 浮出來
@@ -412,9 +465,12 @@
     observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
     urlTimer = setInterval(checkUrlChange, 1000);
     if (imgEl) setImage(currentMood); // 例如快速關掉又打開：圖層還在，要換回頁面上的表情
+    scheduleIdle();
   }
 
   function stopWatching() {
+    clearIdleTimers();
+    wakeUp();
     if (observer) observer.disconnect();
     observer = null;
     clearInterval(urlTimer);

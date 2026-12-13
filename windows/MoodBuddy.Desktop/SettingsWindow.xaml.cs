@@ -43,6 +43,8 @@ namespace MoodBuddy
             PosY.Text = s.Y.ToString();
             ShowPosNote(s);
             CalmSec.Text = s.CalmSec.ToString();
+            IdleSec.Text = s.IdleSec.ToString();
+            SleepSec.Text = s.SleepSec.ToString();
             Talk.IsChecked = s.Talk;
             ActUrl.IsChecked = s.DoubleClickAction == "url";
             ActRun.IsChecked = s.DoubleClickAction == "run";
@@ -84,6 +86,8 @@ namespace MoodBuddy
             var old = pet.CurrentSettings;
             if (s.X != old.X || s.Y != old.Y) s.PositionSaved = true; // 數字真的改了才算存過
             if (int.TryParse(CalmSec.Text, out var c)) s.CalmSec = Math.Clamp(c, 0, 3600);
+            if (double.TryParse(IdleSec.Text, out var idl)) s.IdleSec = Math.Clamp(idl, 0, 3600);
+            if (double.TryParse(SleepSec.Text, out var slp)) s.SleepSec = Math.Clamp(slp, 0, 7200);
             s.Talk = Talk.IsChecked == true;
             s.DoubleClickAction = ActRun.IsChecked == true ? "run" : ActNone.IsChecked == true ? "none" : "url";
             s.DoubleClickUrl = Url.Text.Trim();

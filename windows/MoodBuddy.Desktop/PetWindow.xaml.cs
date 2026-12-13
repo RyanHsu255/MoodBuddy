@@ -31,6 +31,9 @@ namespace MoodBuddy
         readonly DispatcherTimer moodPoll = new() { Interval = TimeSpan.FromSeconds(1) };
         readonly DispatcherTimer talkTimer = new() { Interval = TimeSpan.FromMilliseconds(170) };
         readonly DispatcherTimer calmTimer = new();
+        readonly DispatcherTimer idleTimer = new();
+        readonly DispatcherTimer sleepTimer = new();
+        string idleState = ""; // ""、"idle"（發呆）、"sleep"（打瞌睡）
         FileSystemWatcher? watcher;
         Forms.NotifyIcon? tray;
         SettingsWindow? settingsWin;
@@ -48,6 +51,8 @@ namespace MoodBuddy
             moodPoll.Tick += (_, _) => CheckMoodFile();
             talkTimer.Tick += (_, _) => TalkTick();
             calmTimer.Tick += (_, _) => { calmTimer.Stop(); SetMood(Moods.Fallback, false); };
+            idleTimer.Tick += (_, _) => { idleTimer.Stop(); EnterIdle("idle"); };
+            sleepTimer.Tick += (_, _) => { sleepTimer.Stop(); EnterIdle("sleep"); };
 
             // 開啟時接著上次的表情（太舊的就用平常）
             var last = MoodMessage.Read();
@@ -188,7 +193,90 @@ namespace MoodBuddy
                 calmTimer.Interval = TimeSpan.FromSeconds(settings.CalmSec);
                 calmTimer.Start();
             }
+            ScheduleIdle();
             WriteState();
+        }
+
+        // ---------- 發呆／打瞌睡 ----------
+        // 平常表情、沒有新動靜：IdleSec 秒後發呆，SleepSec 秒後打瞌睡。
+        // 有 發呆.png／睡覺.png 就換圖，沒有就用平常的圖加動畫。有新表情就醒來。
+        void ScheduleIdle()
+        {
+            idleTimer.Stop(); sleepTimer.Stop();
+            WakeUp();
+            if (mood != Moods.Fallback) return;
+            if (settings.IdleSec > 0) { idleTimer.Interval = TimeSpan.FromSeconds(settings.IdleSec); idleTimer.Start(); }
+            if (settings.SleepSec > 0) { sleepTimer.Interval = TimeSpan.FromSeconds(settings.SleepSec); sleepTimer.Start(); }
+        }
+
+        void EnterIdle(string state)
+        {
+            if (mood != Moods.Fallback) return;
+            StopIdleAnimation();
+            idleState = state;
+            ShowImage(state == "sleep" ? Moods.Sleep : Moods.Idle, false); // 沒圖會用平常
+            var forever = RepeatBehavior.Forever;
+            if (state == "idle")
+            {
+                // 微微呼吸、輕輕晃
+                var breathe = new DoubleAnimation(1, 1.02, TimeSpan.FromSeconds(2.25)) { AutoReverse = true, RepeatBehavior = forever, EasingFunction = new SineEase() };
+                IdleScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty, breathe);
+                IdleScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleYProperty, breathe);
+                IdleRotate.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty,
+                    new DoubleAnimation(-1.2, 1.2, TimeSpan.FromSeconds(2.25)) { AutoReverse = true, RepeatBehavior = forever, EasingFunction = new SineEase() });
+            }
+            else
+            {
+                // 頭慢慢點一下
+                var nod = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromSeconds(3.2), RepeatBehavior = forever };
+                nod.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromPercent(0)));
+                nod.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromPercent(0.6)));
+                nod.KeyFrames.Add(new EasingDoubleKeyFrame(2.5, KeyTime.FromPercent(0.75)) { EasingFunction = new SineEase() });
+                nod.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromPercent(1)) { EasingFunction = new SineEase() });
+                IdleRotate.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty, nod);
+                // Zzz 往右上飄
+                ZzzLayer.Visibility = Visibility.Visible;
+                double w = settings.Size;
+                int i = 0;
+                foreach (var z in new[] { Z1, Z2, Z3 })
+                {
+                    System.Windows.Controls.Canvas.SetLeft(z, w * 0.62);
+                    System.Windows.Controls.Canvas.SetTop(z, w * 0.12);
+                    var begin = TimeSpan.FromSeconds(0.9 * i++);
+                    z.BeginAnimation(OpacityProperty, new DoubleAnimationUsingKeyFrames
+                    {
+                        Duration = TimeSpan.FromSeconds(2.7), RepeatBehavior = forever, BeginTime = begin,
+                        KeyFrames = { new LinearDoubleKeyFrame(0, KeyTime.FromPercent(0)), new LinearDoubleKeyFrame(1, KeyTime.FromPercent(0.2)), new LinearDoubleKeyFrame(0, KeyTime.FromPercent(1)) }
+                    });
+                    var tt = (System.Windows.Media.TranslateTransform)z.RenderTransform;
+                    tt.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, new DoubleAnimation(0, 18, TimeSpan.FromSeconds(2.7)) { RepeatBehavior = forever, BeginTime = begin });
+                    tt.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, new DoubleAnimation(0, -40, TimeSpan.FromSeconds(2.7)) { RepeatBehavior = forever, BeginTime = begin });
+                }
+            }
+            WriteState();
+        }
+
+        void StopIdleAnimation()
+        {
+            IdleScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty, null);
+            IdleScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleYProperty, null);
+            IdleRotate.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty, null);
+            foreach (var z in new[] { Z1, Z2, Z3 })
+            {
+                z.BeginAnimation(OpacityProperty, null);
+                var tt = (System.Windows.Media.TranslateTransform)z.RenderTransform;
+                tt.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, null);
+                tt.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, null);
+            }
+            ZzzLayer.Visibility = Visibility.Collapsed;
+        }
+
+        void WakeUp()
+        {
+            if (idleState.Length == 0) return;
+            idleState = "";
+            StopIdleAnimation();
+            ShowImage(mood, false);
         }
 
         void TalkTick()
@@ -358,7 +446,7 @@ namespace MoodBuddy
         {
             try
             {
-                var st = new { mood, shown, hiddenByUser, appMatches, talking = talkTimer.IsEnabled, x = settings.X, y = settings.Y, size = settings.Size, left = Left, top = Top, width = ActualWidth, height = ActualHeight, waWidth = SystemParameters.WorkArea.Width };
+                var st = new { mood, idle = idleState, zzz = ZzzLayer.Visibility == Visibility.Visible, shown, hiddenByUser, appMatches, talking = talkTimer.IsEnabled, x = settings.X, y = settings.Y, size = settings.Size, left = Left, top = Top, width = ActualWidth, height = ActualHeight, waWidth = SystemParameters.WorkArea.Width };
                 File.WriteAllText(Paths.StateFile, JsonSerializer.Serialize(st), new UTF8Encoding(false));
             }
             catch { }

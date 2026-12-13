@@ -33,6 +33,13 @@
           <TextBox x:Name="CalmSec" Width="60" TextChanged="OnChanged"/>
           <TextBlock Text="秒後（換表情後過多久回到「平常」，0＝不回）" VerticalAlignment="Center" Margin="6,0,0,0"/>
         </StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+          <TextBlock Text="發呆" Width="90" VerticalAlignment="Center"/>
+          <TextBox x:Name="IdleSec" Width="60" TextChanged="OnChanged"/>
+          <TextBlock Text="秒後發呆，" VerticalAlignment="Center" Margin="6,0,0,0"/>
+          <TextBox x:Name="SleepSec" Width="60" TextChanged="OnChanged"/>
+          <TextBlock Text="秒後打瞌睡（平常表情、沒新動靜；0＝不要）" VerticalAlignment="Center" Margin="6,0,0,0"/>
+        </StackPanel>
         <CheckBox x:Name="Talk" Content="回覆時嘴巴一開一合（有 __open 圖的表情才有）" Margin="0,8,0,0" Checked="OnChanged" Unchecked="OnChanged"/>
       </StackPanel>
     </GroupBox>

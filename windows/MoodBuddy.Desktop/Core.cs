@@ -16,6 +16,9 @@ namespace MoodBuddy
         public static readonly string[] All =
             { "平常", "傲嬌哼", "得意", "生氣", "害羞", "驚訝", "擔心提醒", "開心", "無奈", "工作中", "送達收件", "等你拍板", "出包了" };
         public const string Fallback = "平常";
+        /// <summary>閒置時用的圖（不是標籤表情；沒有就用平常的圖加動畫）。</summary>
+        public const string Idle = "發呆";
+        public const string Sleep = "睡覺";
         public const string Working = "工作中";
         public const string Waiting = "等你拍板";
 
@@ -107,6 +110,10 @@ namespace MoodBuddy
         /// <summary>位置是相對哪台螢幕（螢幕的裝置名稱）；空白＝主螢幕。</summary>
         public string Monitor { get; set; } = "";
         public int CalmSec { get; set; } = 30;
+        /// <summary>平常表情、沒有新動靜多久開始發呆（秒，0＝不發呆）。</summary>
+        public double IdleSec { get; set; } = 60;
+        /// <summary>多久開始打瞌睡（秒，0＝不打瞌睡）。</summary>
+        public double SleepSec { get; set; } = 300;
         public bool Talk { get; set; } = true;
 
         // 左鍵點兩下：url＝開網址、run＝執行程式或檔案、none＝不做事

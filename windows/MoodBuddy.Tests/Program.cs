@@ -100,7 +100,7 @@ File.Delete(Paths.MoodFile);
 var exePath = args.Length > 0 ? Path.GetFullPath(args[0]) : "";
 if (File.Exists(exePath))
 {
-    new Settings { OnlyInApps = false, CalmSec = 2, AutoStartFromHook = false }.Save();
+    new Settings { OnlyInApps = false, CalmSec = 2, IdleSec = 1, SleepSec = 4, AutoStartFromHook = false }.Save();
     JsonNode? State() { try { return JsonNode.Parse(File.ReadAllText(Paths.StateFile)); } catch { return null; } }
     void SendHook(string ev, object o)
     {
@@ -138,9 +138,15 @@ if (File.Exists(exePath))
     Check("回覆完 → 得意，嘴巴在動", st?["mood"]?.GetValue<string>() == "得意" && st?["talking"]?.GetValue<bool>() == true, st?.ToJsonString() ?? "");
     Thread.Sleep(3000);
     Check("過 2 秒（測試設定）回到平常", State()?["mood"]?.GetValue<string>() == "平常");
+    st = State();
+    Check("平常再過 1 秒 → 發呆", st?["idle"]?.GetValue<string>() == "idle" && st?["zzz"]?.GetValue<bool>() == false, st?.ToJsonString() ?? "");
+    Thread.Sleep(3000);
+    st = State();
+    Check("4 秒 → 打瞌睡，冒 Zzz", st?["idle"]?.GetValue<string>() == "sleep" && st?["zzz"]?.GetValue<bool>() == true, st?.ToJsonString() ?? "");
     SendHook("Notification", new { hook_event_name = "Notification" });
     Thread.Sleep(1200);
-    Check("等你決定 → 等你拍板", State()?["mood"]?.GetValue<string>() == "等你拍板");
+    st = State();
+    Check("等你決定 → 等你拍板（醒來，Zzz 消失）", st?["mood"]?.GetValue<string>() == "等你拍板" && st?["idle"]?.GetValue<string>() == "" && st?["zzz"]?.GetValue<bool>() == false, st?.ToJsonString() ?? "");
 
     pet.Kill(); pet.WaitForExit(3000);
 }

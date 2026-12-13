@@ -26,6 +26,8 @@
     $("defaultOn").checked = !!settings.defaultOn;
     $("talk").checked = !!settings.talk;
     if (document.activeElement !== $("calmSec")) $("calmSec").value = settings.calmSec;
+    if (document.activeElement !== $("idleSec")) $("idleSec").value = settings.idleSec;
+    if (document.activeElement !== $("sleepSec")) $("sleepSec").value = settings.sleepSec;
     $("size").value = settings.size;
     $("sizeOut").textContent = settings.size + " px";
 
@@ -70,6 +72,8 @@
   $("enabled").addEventListener("change", (e) => save({ enabled: e.target.checked }));
   $("defaultOn").addEventListener("change", (e) => save({ defaultOn: e.target.checked }));
   $("talk").addEventListener("change", (e) => save({ talk: e.target.checked }));
+  $("idleSec").addEventListener("change", (e) => save({ idleSec: Math.min(3600, Math.max(0, Number(e.target.value) || 0)) }));
+  $("sleepSec").addEventListener("change", (e) => save({ sleepSec: Math.min(7200, Math.max(0, Number(e.target.value) || 0)) }));
   $("calmSec").addEventListener("change", (e) => save({ calmSec: Math.min(3600, Math.max(0, Number(e.target.value) || 0)) }));
   function showLockCount() {
     chrome.storage.local.get({ lockedUrls: {} }, (l) => {
@@ -109,7 +113,7 @@
     $("newHost").value = "";
   });
 
-  for (const m of M.MOODS) {
+  for (const m of M.MOODS.concat([M.IDLE, M.SLEEP])) {
     const li = document.createElement("li");
     const img = document.createElement("img");
     img.src = "images/" + encodeURIComponent(m) + ".png";
@@ -117,7 +121,10 @@
     img.addEventListener("error", () => { img.replaceWith(Object.assign(document.createElement("span"), { className: "missing", textContent: "缺圖" })); });
     li.appendChild(img);
     const en = (M.EN[m] || [])[0];
-    li.appendChild(document.createTextNode("{{" + m + "}}" + (en ? " / {{" + en + "}}" : "")));
+    const label = m === M.IDLE ? "發呆（閒置時用，選用；沒圖就用平常的圖加動畫）"
+      : m === M.SLEEP ? "睡覺（打瞌睡時用，選用；沒圖就用平常的圖加動畫）"
+      : "{{" + m + "}}" + (en ? " / {{" + en + "}}" : "");
+    li.appendChild(document.createTextNode(label));
     $("moodList").appendChild(li);
   }
 

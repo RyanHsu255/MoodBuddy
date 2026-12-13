@@ -106,6 +106,19 @@ async function boxRect(sessionId) {
   const r = await send("Runtime.callFunctionOn", { objectId: object.objectId, functionDeclaration: "function(){ const b = this.getBoundingClientRect(); const d = document.documentElement; return { right: d.clientWidth - b.right, bottom: d.clientHeight - b.bottom }; }", returnByValue: true }, sessionId);
   return r.result.value;
 }
+// 讀浮動圖裡某個元素的 part 屬性、數某個 part 有幾個
+async function partOf(sessionId, first) {
+  const { root } = await send("DOM.getDocument", { depth: -1, pierce: true }, sessionId);
+  let v = "";
+  (function walk(n) { if (n.attributes) { const i = n.attributes.indexOf("part"); if (i >= 0 && n.attributes[i + 1].split(" ")[0] === first) v = n.attributes[i + 1]; } for (const c of [...(n.children || []), ...(n.shadowRoots || [])]) walk(c); })(root);
+  return v;
+}
+async function countPart(sessionId, name) {
+  const { root } = await send("DOM.getDocument", { depth: -1, pierce: true }, sessionId);
+  let c = 0;
+  (function walk(n) { if (n.attributes) { const i = n.attributes.indexOf("part"); if (i >= 0 && n.attributes[i + 1].split(" ").includes(name)) c++; } for (const x of [...(n.children || []), ...(n.shadowRoots || [])]) walk(x); })(root);
+  return c;
+}
 async function evalIn(sessionId, expr) {
   const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }, sessionId);
   return r.result.value;
@@ -283,6 +296,28 @@ try {
   await sleep(2500);
   check("文字停了 → 回到平常", (await overlay(S))?.mood === "平常");
   await evalIn(opt.sessionId, `chrome.storage.sync.set({ calmSec: 30 })`);
+  await sleep(300);
+
+  // 發呆／打瞌睡（測試用 1.5 秒、3.5 秒）：沒有 發呆.png／睡覺.png → 用平常的圖加動畫
+  await evalIn(opt.sessionId, `chrome.storage.sync.set({ calmSec: 1, idleSec: 1.5, sleepSec: 3.5 })`);
+  await evalIn(S, `__test.add("{{開心}}")`);
+  await sleep(500);
+  check("閒置測試：先換成開心", (await overlay(S))?.mood === "開心");
+  await sleep(2000); // 1 秒後回到平常
+  check("閒置測試：回到平常", (await overlay(S))?.mood === "平常");
+  await sleep(1900); // 再 1.5 秒 → 發呆
+  o = await overlay(S);
+  check("平常、文字沒動 1.5 秒 → 發呆（沒發呆圖 → 改用平常的圖）", o && o.mood === "發呆" && o.stage === "fallback", JSON.stringify(o));
+  check("發呆時有呼吸輕晃動畫", await evalIn(S, `true`) && (await partOf(S, "img")).includes("idle"), await partOf(S, "img"));
+  await sleep(2400); // 3.5 秒 → 打瞌睡
+  o = await overlay(S);
+  check("再久一點 → 打瞌睡（睡覺，冒 Zzz）", o && o.mood === "睡覺" && (await partOf(S, "img")).includes("sleep") && (await countPart(S, "zzz")) === 3, JSON.stringify(o) + " zzz=" + (await countPart(S, "zzz")));
+  shots.push(await shot(S, "7-打瞌睡"));
+  await evalIn(S, `__test.add("醒醒 {{驚訝}}")`);
+  await sleep(800);
+  o = await overlay(S);
+  check("有新表情 → 馬上醒來（驚訝，Zzz 消失）", o && o.mood === "驚訝" && !(await partOf(S, "img")).includes("sleep") && (await countPart(S, "zzz")) === 0, JSON.stringify(o));
+  await evalIn(opt.sessionId, `chrome.storage.sync.set({ calmSec: 30, idleSec: 60, sleepSec: 300 })`);
   await sleep(300);
 
   // 一般網頁：一開始沒有標籤 → 不顯示

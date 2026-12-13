@@ -8,7 +8,21 @@
     <Grid.RenderTransform>
       <TranslateTransform x:Name="Slide" X="0" Y="0"/>
     </Grid.RenderTransform>
-    <Image x:Name="Img" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+    <Image x:Name="Img" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" RenderTransformOrigin="0.5,1">
+      <Image.RenderTransform>
+        <TransformGroup>
+          <ScaleTransform x:Name="IdleScale"/>
+          <RotateTransform x:Name="IdleRotate"/>
+          <TranslateTransform x:Name="IdleShift"/>
+        </TransformGroup>
+      </Image.RenderTransform>
+    </Image>
+    <!-- 打瞌睡時頭上飄的 Zzz -->
+    <Canvas x:Name="ZzzLayer" IsHitTestVisible="False" Visibility="Collapsed">
+      <TextBlock x:Name="Z1" Text="z" FontWeight="Bold" FontSize="20" Foreground="#7A8CFF" Opacity="0"><TextBlock.RenderTransform><TranslateTransform/></TextBlock.RenderTransform></TextBlock>
+      <TextBlock x:Name="Z2" Text="z" FontWeight="Bold" FontSize="20" Foreground="#7A8CFF" Opacity="0"><TextBlock.RenderTransform><TranslateTransform/></TextBlock.RenderTransform></TextBlock>
+      <TextBlock x:Name="Z3" Text="z" FontWeight="Bold" FontSize="20" Foreground="#7A8CFF" Opacity="0"><TextBlock.RenderTransform><TranslateTransform/></TextBlock.RenderTransform></TextBlock>
+    </Canvas>
     <Border x:Name="Placeholder" Visibility="Collapsed" Background="#CCFFFFFF" CornerRadius="12" Padding="10">
       <TextBlock x:Name="PlaceholderText" FontSize="18" Foreground="#333" HorizontalAlignment="Center" VerticalAlignment="Center"/>
     </Border>

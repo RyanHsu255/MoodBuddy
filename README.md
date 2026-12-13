@@ -97,6 +97,10 @@ Put **transparent PNGs** in `extension/images/`. The bundled character was gener
 |---|---|
 | `<表情>.png` | 一般（閉嘴）· Normal (mouth closed) |
 | `<表情>_open.png` | 張嘴，說話時輪流換；沒有就不動 · Mouth open, alternated while talking; optional |
+| `發呆.png` | 閒置（平常、沒新動靜）1 分鐘後換這張，選用；沒有就用平常的圖微微呼吸輕晃 · Idle after 1 min; optional — without it the neutral image gently breathes and sways |
+| `睡覺.png` | 5 分鐘後打瞌睡換這張，選用；沒有就用平常的圖點頭、頭上飄 Zzz · Dozing after 5 min; optional — without it the neutral image nods with floating Zzz |
+
+發呆、打瞌睡的秒數可以在設定頁改（0＝不要）；有新文字或新表情就馬上醒來。· Idle/doze delays are adjustable in settings (0 = off); any new text or mood wakes it up.
 
 表情名稱 · Mood names（中文或英文都能觸發同一張圖；英文不分大小寫，空白／底線／連字號都可以 · Chinese or English both work; English is case-insensitive and ignores spaces, `_` and `-`）：
 
