@@ -158,6 +158,7 @@ try {
   await step(`__test.add("{{your call}}")`, "等你拍板", "英文 {{your call}}（有空白）→ 等你拍板");
   await step(`__test.add("{{OOPS}}")`, "出包了", "英文 {{OOPS}}（全大寫）→ 出包了");
   await step(`__test.add("{{tsundere}}")`, "傲嬌哼", "英文 {{tsundere}} → 傲嬌哼");
+  await step(`__test.add("完了です {{ドヤ顔}}")`, "得意", "日文 {{ドヤ顔}} → 得意");
   await step(`document.getElementById("split").click()`, "驚訝", "拆在好幾個元素裡的標籤 → 驚訝");
   await step(`document.getElementById("stream").click(); new Promise(r=>setTimeout(r,1200))`, "出包了", "一個字一個字打出來 → 出包了");
   await step(`__test.add("{{害羞}}")`, "害羞", "缺圖的 害羞 → 改顯示 平常.png", "fallback");
@@ -186,7 +187,7 @@ try {
 
   check("頁面的全域 img 樣式沒有影響浮動圖", !/border|red/.test(o.style), o.style);
   const pageTextUnchanged = await evalIn(S, `document.getElementById("log").children.length`);
-  check("頁面內容只多了自己加的訊息（擴充功能沒改內容）", pageTextUnchanged === 14, "訊息數 " + pageTextUnchanged);
+  check("頁面內容只多了自己加的訊息（擴充功能沒改內容）", pageTextUnchanged === 15, "訊息數 " + pageTextUnchanged);
 
   // 用設定頁改設定（擴充功能自己的頁面才有 chrome.storage）
   const opt = await openTab();

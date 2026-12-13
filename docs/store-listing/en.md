@@ -15,7 +15,7 @@ AMO version (≤250): A little character in the corner that reacts to mood tags 
 Add one line to your AI's custom instructions / personal preferences: "End every reply with one mood tag on its own line, e.g. {{happy}}." From then on, the character reacts to every reply.
 
 **Works with any AI**
-ChatGPT, Gemini, Claude, Grok, DeepSeek… The extension only looks for mood tags on the page, whichever AI wrote them. Tags work in English or Chinese and are case-insensitive ({{happy}} = {{Happy}} = {{開心}}).
+ChatGPT, Gemini, Claude, Grok, DeepSeek… The extension only looks for mood tags on the page, whichever AI wrote them. Tags work in English, Japanese or Chinese, and English is case-insensitive ({{happy}} = {{Happy}} = {{うれしい}} = {{開心}}).
 
 **Features**
 - 13 moods: normal, tsundere, smug, angry, shy, surprised, worried, happy, helpless, working, delivered, your call, oops
@@ -35,6 +35,6 @@ Open source (MIT): https://github.com/RyanHsu255/MoodBuddy
 ## Screenshot captions
 1. Reply ends with {{happy}} — the character smiles
 2. Works with ChatGPT, Gemini, Claude… any AI
-3. 13 moods, tags in English or Chinese
+3. 13 moods, tags in English, Japanese or Chinese
 4. Idles, dozes off, and wakes up on the next reply
 5. No network, no data collection — just the storage permission

@@ -28,6 +28,13 @@ End every reply with one mood tag on its own line, e.g. {{happy}}.
 Available: normal, tsundere, smug, angry, shy, surprised, worried, happy, helpless, working, delivered, your call, oops.
 ```
 
+日本語版 · Japanese version:
+
+```
+毎回の返信の最後の行に、今の気持ちを表す表情タグを1つ付けてください。例：{{うれしい}}
+使えるタグ：ふつう、ツンデレ、ドヤ顔、怒り、照れ、びっくり、心配、うれしい、やれやれ、作業中、完了、判断待ち、やらかし
+```
+
 完整對照表見 README 的「圖片 · Images」段 · Full name list: see the *Images* section of the README.
 
 - **任何 AI 聊天網頁**（ChatGPT、Gemini、Claude、Grok…）：貼到那家 AI 的「自訂指示／個人化／個人偏好」設定裡（每個對話都會套用；位置各家不同，通常在設定頁）。外掛不管是哪家 AI，只看網頁上有沒有 `{{表情}}`。

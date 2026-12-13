@@ -17,7 +17,7 @@ Made for AI chat pages: ask the AI to end each reply with a mood tag, and the ch
 > 「每則回覆的最後一行加上一個表情標籤，例如 `{{開心}}`，可用的有：平常、傲嬌哼、得意、生氣、害羞、驚訝、擔心提醒、開心、無奈、工作中、送達收件、等你拍板、出包了。」
 > "End every reply with one mood tag on its own line, e.g. `{{happy}}`. Available: normal, tsundere, smug, angry, shy, surprised, worried, happy, helpless, working, delivered, your call, oops."
 >
-> 標籤用中文或英文都可以（英文不分大小寫）· Tags work in Chinese or English (case-insensitive).
+> 標籤用中文、英文、日文都可以（英文不分大小寫）· Tags work in Chinese, English or Japanese (English is case-insensitive).
 
 ---
 
@@ -102,23 +102,23 @@ Put **transparent PNGs** in `extension/images/`. The bundled character was gener
 
 發呆、打瞌睡的秒數可以在設定頁改（0＝不要）；有新文字或新表情就馬上醒來。· Idle/doze delays are adjustable in settings (0 = off); any new text or mood wakes it up.
 
-表情名稱 · Mood names（中文或英文都能觸發同一張圖；英文不分大小寫，空白／底線／連字號都可以 · Chinese or English both work; English is case-insensitive and ignores spaces, `_` and `-`）：
+表情名稱 · Mood names（中文、英文、日文都能觸發同一張圖；英文不分大小寫，空白／底線／連字號都可以 · Chinese, English or Japanese all work; English is case-insensitive and ignores spaces, `_` and `-`）：
 
-| 中文（檔名）· Chinese (file name) | 英文 · English | 也可以 · Also accepted |
-|---|---|---|
-| 平常 | normal | neutral, calm |
-| 傲嬌哼 | tsundere | hmph, pout |
-| 得意 | smug | proud |
-| 生氣 | angry | mad |
-| 害羞 | shy | blush, embarrassed |
-| 驚訝 | surprised | shocked, wow |
-| 擔心提醒 | worried | warning, reminder, concerned |
-| 開心 | happy | joy, glad |
-| 無奈 | helpless | sigh, resigned |
-| 工作中 | working | busy, thinking |
-| 送達收件 | delivered | done, finished |
-| 等你拍板 | your call | decide, waiting |
-| 出包了 | oops | error, failed |
+| 中文（檔名）· Chinese (file name) | 英文 · English | 也可以 · Also accepted | 日文 · 日本語 |
+|---|---|---|---|
+| 平常 | normal | neutral, calm | ふつう, 普通 |
+| 傲嬌哼 | tsundere | hmph, pout | ツンデレ, ふん |
+| 得意 | smug | proud | ドヤ顔, ドヤ |
+| 生氣 | angry | mad | 怒り, おこ |
+| 害羞 | shy | blush, embarrassed | 照れ, てれ |
+| 驚訝 | surprised | shocked, wow | びっくり, 驚き |
+| 擔心提醒 | worried | warning, reminder, concerned | 心配, 注意 |
+| 開心 | happy | joy, glad | うれしい, 嬉しい, 楽しい |
+| 無奈 | helpless | sigh, resigned | やれやれ, しょんぼり |
+| 工作中 | working | busy, thinking | 作業中 |
+| 送達收件 | delivered | done, finished | 完了, お届け |
+| 等你拍板 | your call | decide, waiting | 判断待ち, 確認待ち |
+| 出包了 | oops | error, failed | やらかし, しまった |
 
 圖片檔名用中文那欄 · Image files use the Chinese name (e.g. `開心.png`).
 

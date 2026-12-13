@@ -27,6 +27,9 @@ Check("沒有標籤回 null", Moods.LastTag("沒有") == null);
 Check("不認識的名稱→平常", Moods.Normalize("亂寫") == "平常");
 Check("英文 Happy → 開心", Moods.Normalize("Happy") == "開心");
 Check("英文 your call／your_call／YOUR-CALL → 等你拍板", Moods.Normalize("your call") == "等你拍板" && Moods.Normalize("your_call") == "等你拍板" && Moods.Normalize("YOUR-CALL") == "等你拍板");
+Check("日文 ドヤ顔 → 得意、うれしい → 開心、判断待ち → 等你拍板", Moods.Normalize("ドヤ顔") == "得意" && Moods.Normalize("うれしい") == "開心" && Moods.Normalize("判断待ち") == "等你拍板");
+Check("每個表情都有日文名", Moods.All.All(m => Moods.Japanese.ContainsKey(m) && Moods.Japanese[m].Length > 0));
+Check("中英日名稱沒有一個對到兩個表情", Moods.All.Concat(Moods.English.SelectMany(kv => kv.Value)).Concat(Moods.Japanese.SelectMany(kv => kv.Value)).Select(v => v.ToLowerInvariant().Replace(" ", "")).GroupBy(x => x).All(g => g.Count() == 1));
 Check("每個表情都有英文名", Moods.All.All(m => Moods.English.ContainsKey(m) && Moods.English[m].Length > 0));
 Check("英文別名沒有重複對到兩個表情", Moods.English.SelectMany(kv => kv.Value.Select(v => v.ToLowerInvariant().Replace(" ", ""))).GroupBy(x => x).All(g => g.Count() == 1));
 

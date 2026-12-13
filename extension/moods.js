@@ -22,6 +22,22 @@ var MOODBUDDY = {
     "等你拍板": ["your call", "decide", "waiting"],
     "出包了": ["oops", "error", "failed"]
   },
+  // 日文名稱（第一個是主要的）
+  JA: {
+    "平常": ["ふつう", "普通"],
+    "傲嬌哼": ["ツンデレ", "ふん"],
+    "得意": ["ドヤ顔", "ドヤ"],
+    "生氣": ["怒り", "おこ"],
+    "害羞": ["照れ", "てれ"],
+    "驚訝": ["びっくり", "驚き"],
+    "擔心提醒": ["心配", "注意"],
+    "開心": ["うれしい", "嬉しい", "楽しい"],
+    "無奈": ["やれやれ", "しょんぼり"],
+    "工作中": ["作業中"],
+    "送達收件": ["完了", "お届け"],
+    "等你拍板": ["判断待ち", "確認待ち"],
+    "出包了": ["やらかし", "しまった"]
+  },
   FALLBACK: "平常",
   // 閒置時用的圖（不是標籤表情；沒有這兩張圖就用平常的圖加動畫）
   IDLE: "發呆",
@@ -46,7 +62,7 @@ MOODBUDDY.ALIAS = (function () {
   var map = {};
   MOODBUDDY.MOODS.forEach(function (zh) {
     map[zh] = zh;
-    (MOODBUDDY.EN[zh] || []).forEach(function (en) { map[MOODBUDDY.aliasKey(en)] = zh; });
+    (MOODBUDDY.EN[zh] || []).concat(MOODBUDDY.JA[zh] || []).forEach(function (en) { map[MOODBUDDY.aliasKey(en)] = zh; });
   });
   return map;
 })();

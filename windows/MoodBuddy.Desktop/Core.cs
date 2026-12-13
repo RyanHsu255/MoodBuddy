@@ -52,6 +52,24 @@ namespace MoodBuddy
             ["出包了"] = new[] { "oops", "error", "failed" },
         };
 
+        /// <summary>日文名稱（跟 moods.js 同一份；第一個是主要名稱）。</summary>
+        public static readonly Dictionary<string, string[]> Japanese = new()
+        {
+            ["平常"] = new[] { "ふつう", "普通" },
+            ["傲嬌哼"] = new[] { "ツンデレ", "ふん" },
+            ["得意"] = new[] { "ドヤ顔", "ドヤ" },
+            ["生氣"] = new[] { "怒り", "おこ" },
+            ["害羞"] = new[] { "照れ", "てれ" },
+            ["驚訝"] = new[] { "びっくり", "驚き" },
+            ["擔心提醒"] = new[] { "心配", "注意" },
+            ["開心"] = new[] { "うれしい", "嬉しい", "楽しい" },
+            ["無奈"] = new[] { "やれやれ", "しょんぼり" },
+            ["工作中"] = new[] { "作業中" },
+            ["送達收件"] = new[] { "完了", "お届け" },
+            ["等你拍板"] = new[] { "判断待ち", "確認待ち" },
+            ["出包了"] = new[] { "やらかし", "しまった" },
+        };
+
         static string AliasKey(string s) => Regex.Replace(s.ToLowerInvariant(), @"[\s_\-]+", "");
 
         static readonly Dictionary<string, string> Alias = BuildAlias();
@@ -63,6 +81,8 @@ namespace MoodBuddy
                 map[zh] = zh;
                 if (English.TryGetValue(zh, out var ens))
                     foreach (var en in ens) map[AliasKey(en)] = zh;
+                if (Japanese.TryGetValue(zh, out var jas))
+                    foreach (var ja in jas) map[AliasKey(ja)] = zh;
             }
             return map;
         }
