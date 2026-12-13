@@ -28,6 +28,7 @@ Check("不認識的名稱→平常", Moods.Normalize("亂寫") == "平常");
 Check("英文 Happy → 開心", Moods.Normalize("Happy") == "開心");
 Check("英文 your call／your_call／YOUR-CALL → 等你拍板", Moods.Normalize("your call") == "等你拍板" && Moods.Normalize("your_call") == "等你拍板" && Moods.Normalize("YOUR-CALL") == "等你拍板");
 Check("日文 ドヤ顔 → 得意、うれしい → 開心、判断待ち → 等你拍板", Moods.Normalize("ドヤ顔") == "得意" && Moods.Normalize("うれしい") == "開心" && Moods.Normalize("判断待ち") == "等你拍板");
+Check("發呆、睡覺也能當標籤：{{daydream}}→發呆、{{うとうと}}→睡覺", Moods.Normalize("daydream") == "發呆" && Moods.Normalize("うとうと") == "睡覺" && Moods.Normalize("睡覺") == "睡覺");
 Check("每個表情都有日文名", Moods.All.All(m => Moods.Japanese.ContainsKey(m) && Moods.Japanese[m].Length > 0));
 Check("中英日名稱沒有一個對到兩個表情", Moods.All.Concat(Moods.English.SelectMany(kv => kv.Value)).Concat(Moods.Japanese.SelectMany(kv => kv.Value)).Select(v => v.ToLowerInvariant().Replace(" ", "")).GroupBy(x => x).All(g => g.Count() == 1));
 Check("每個表情都有英文名", Moods.All.All(m => Moods.English.ContainsKey(m) && Moods.English[m].Length > 0));
@@ -150,7 +151,7 @@ if (File.Exists(exePath))
     Check("平常再過 1 秒 → 發呆", st?["idle"]?.GetValue<string>() == "idle" && st?["zzz"]?.GetValue<bool>() == false, st?.ToJsonString() ?? "");
     Thread.Sleep(3000);
     st = State();
-    Check("4 秒 → 打瞌睡（有睡覺圖，不另外飄 Zzz）", st?["idle"]?.GetValue<string>() == "sleep" && st?["zzz"]?.GetValue<bool>() == false, st?.ToJsonString() ?? "");
+    Check("4 秒 → 打瞌睡，冒 Zzz", st?["idle"]?.GetValue<string>() == "sleep" && st?["zzz"]?.GetValue<bool>() == true, st?.ToJsonString() ?? "");
     SendHook("Notification", new { hook_event_name = "Notification" });
     Thread.Sleep(1200);
     st = State();

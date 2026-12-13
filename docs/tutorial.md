@@ -18,21 +18,21 @@ Both ways need Claude to end each reply with a `{{mood}}` tag. Paste this text i
 
 ```
 每則回覆的最後一行加上一個表情標籤，表示你現在的心情，例如 {{開心}}。
-可用的有：平常、傲嬌哼、得意、生氣、害羞、驚訝、擔心提醒、開心、無奈、工作中、送達收件、等你拍板、出包了。
+可用的有：平常、傲嬌哼、得意、生氣、害羞、驚訝、擔心提醒、開心、無奈、工作中、送達收件、等你拍板、出包了、發呆、睡覺。
 ```
 
 英文版（給英文對話用；中英標籤都認得，英文不分大小寫）· English version (Chinese and English tags both work):
 
 ```
 End every reply with one mood tag on its own line, e.g. {{happy}}.
-Available: normal, tsundere, smug, angry, shy, surprised, worried, happy, helpless, working, delivered, your call, oops.
+Available: normal, tsundere, smug, angry, shy, surprised, worried, happy, helpless, working, delivered, your call, oops, daydream, sleepy.
 ```
 
 日本語版 · Japanese version:
 
 ```
 毎回の返信の最後の行に、今の気持ちを表す表情タグを1つ付けてください。例：{{うれしい}}
-使えるタグ：ふつう、ツンデレ、ドヤ顔、怒り、照れ、びっくり、心配、うれしい、やれやれ、作業中、完了、判断待ち、やらかし
+使えるタグ：ふつう、ツンデレ、ドヤ顔、怒り、照れ、びっくり、心配、うれしい、やれやれ、作業中、完了、判断待ち、やらかし、ぼーっと、うとうと
 ```
 
 完整對照表見 README 的「圖片 · Images」段 · Full name list: see the *Images* section of the README.
@@ -107,6 +107,32 @@ Prepare transparent PNGs named after the moods:
 放到 · Put them in：
 - 外掛 · Extension：`extension/images/`（改完到 `chrome://extensions` 按重新載入 · then reload in `chrome://extensions`）
 - 桌寵 · Desktop pet：`MoodBuddy.exe` 旁邊的 `images\`（改完重開桌寵 · then restart the pet）
+
+用 AI 生圖的話，可以用這段提示詞（換掉「開心」就能生其他表情）· Image prompt for ChatGPT etc.:
+
+```
+用這個角色（附上角色圖）畫「開心」的表情。
+- 透明背景（去背 PNG），只有人物
+- 構圖、大小、位置跟其他表情圖一致：頭頂到大腿、人物置中、直式（寬:高 約 0.92:1）
+- 不要任何特效：不要文字、對話或思考泡泡、Zzz、星星閃光、汗滴、晃動線、怒氣符號
+```
+
+```
+Draw this character (reference image attached) with a "happy" expression.
+- Transparent background PNG, character only
+- Same framing, size and position as the other expression images: head to thighs, centered, portrait (about 0.92:1)
+- No effects at all: no text, speech or thought bubbles, Zzz, sparkles, sweat drops, motion lines or anger marks
+```
+
+```
+このキャラクター（参考画像を添付）で「うれしい」表情を描いてください。
+- 透過背景のPNG、キャラクターのみ
+- ほかの表情画像と同じ構図・大きさ・位置：頭から太ももまで、中央、縦長（約 0.92:1）
+- エフェクトは一切なし：文字、吹き出し、Zzz、キラキラ、汗、動きの線、怒りマークを描かない
+```
+
+特效不要畫在圖上：Zzz、說話時嘴巴開合、晃動都是外掛自己做的，圖上再有就會重複。張嘴版（`開心_open.png`）用同一段提示詞，加一句「嘴巴張開，其他完全一樣」。
+Keep effects out of the image: the extension adds Zzz, talking and swaying itself, so drawn-in effects would double up. For the mouth-open version (`開心_open.png`), reuse the prompt and add "mouth open, everything else identical".
 
 缺圖的表情會用「平常」。最少只要一張 `平常.png` 就能動。
 Missing moods fall back to 平常. A single `平常.png` is enough to start.

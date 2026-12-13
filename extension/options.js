@@ -113,7 +113,7 @@
     $("newHost").value = "";
   });
 
-  for (const m of M.MOODS.concat([M.IDLE, M.SLEEP])) {
+  for (const m of M.MOODS) {
     const li = document.createElement("li");
     const img = document.createElement("img");
     img.src = "images/" + encodeURIComponent(m) + ".png";
@@ -121,9 +121,7 @@
     img.addEventListener("error", () => { img.replaceWith(Object.assign(document.createElement("span"), { className: "missing", textContent: "缺圖" })); });
     li.appendChild(img);
     const en = (M.EN[m] || [])[0];
-    const label = m === M.IDLE ? "發呆（閒置時用，選用；沒圖就用平常的圖加動畫）"
-      : m === M.SLEEP ? "睡覺（打瞌睡時用，選用；沒圖就用平常的圖加動畫）"
-      : "{{" + m + "}}" + (en ? " / {{" + en + "}}" : "") + ((M.JA[m] || [])[0] ? " / {{" + M.JA[m][0] + "}}" : "");
+    const label = "{{" + m + "}}" + (en ? " / {{" + en + "}}" : "") + ((M.JA[m] || [])[0] ? " / {{" + M.JA[m][0] + "}}" : "");
     li.appendChild(document.createTextNode(label));
     $("moodList").appendChild(li);
   }

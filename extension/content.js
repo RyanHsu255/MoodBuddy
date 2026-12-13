@@ -170,9 +170,9 @@
     setFlag(imgEl, "sleep", state === "sleep");
     boxEl.querySelectorAll(".zzz").forEach((z) => z.remove());
     setImage(state === "sleep" ? M.SLEEP : M.IDLE); // 沒有這張圖會自動改用平常
-    if (state === "idle") startIdleMouth(); else stopIdleMouth();
+    if (state === "idle") startIdleMouth(); else { stopIdleMouth(); addZzz(); }
   }
-  // 打瞌睡但沒有 睡覺.png（改用平常的圖）→ 頭上飄 Zzz；有睡覺圖就用圖本身的樣子
+  // 打瞌睡：頭上飄 Zzz
   function addZzz() {
     if (idleState !== "sleep" || !boxEl || boxEl.querySelector(".zzz")) return;
     {
@@ -240,7 +240,6 @@
     if (stage === "main" && imgEl.dataset.mood !== M.FALLBACK) {
       imgEl.dataset.stage = "fallback";
       imgEl.src = imageUrl(M.FALLBACK);
-      if (imgEl.dataset.mood === M.SLEEP) addZzz();
     } else if (stage !== "placeholder") {
       imgEl.dataset.stage = "placeholder";
       imgEl.src = placeholderSvg(imgEl.dataset.mood || M.FALLBACK);

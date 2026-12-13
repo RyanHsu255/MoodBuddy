@@ -159,6 +159,7 @@ try {
   await step(`__test.add("{{OOPS}}")`, "出包了", "英文 {{OOPS}}（全大寫）→ 出包了");
   await step(`__test.add("{{tsundere}}")`, "傲嬌哼", "英文 {{tsundere}} → 傲嬌哼");
   await step(`__test.add("完了です {{ドヤ顔}}")`, "得意", "日文 {{ドヤ顔}} → 得意");
+  await step(`__test.add("zzz {{sleepy}}")`, "睡覺", "{{sleepy}} → 睡覺");
   await step(`document.getElementById("split").click()`, "驚訝", "拆在好幾個元素裡的標籤 → 驚訝");
   await step(`document.getElementById("stream").click(); new Promise(r=>setTimeout(r,1200))`, "出包了", "一個字一個字打出來 → 出包了");
   await step(`__test.add("{{害羞}}")`, "害羞", "缺圖的 害羞 → 改顯示 平常.png", "fallback");
@@ -187,7 +188,7 @@ try {
 
   check("頁面的全域 img 樣式沒有影響浮動圖", !/border|red/.test(o.style), o.style);
   const pageTextUnchanged = await evalIn(S, `document.getElementById("log").children.length`);
-  check("頁面內容只多了自己加的訊息（擴充功能沒改內容）", pageTextUnchanged === 15, "訊息數 " + pageTextUnchanged);
+  check("頁面內容只多了自己加的訊息（擴充功能沒改內容）", pageTextUnchanged === 16, "訊息數 " + pageTextUnchanged);
 
   // 用設定頁改設定（擴充功能自己的頁面才有 chrome.storage）
   const opt = await openTab();
@@ -321,7 +322,7 @@ try {
   check("發呆時有呼吸輕晃動畫", await evalIn(S, `true`) && (await partOf(S, "img")).includes("idle"), await partOf(S, "img"));
   await sleep(2400); // 3.5 秒 → 打瞌睡
   o = await overlay(S);
-  check("再久一點 → 打瞌睡（換成 睡覺.png，不另外飄 Zzz）", o && o.mood === "睡覺" && o.stage === "main" && (await partOf(S, "img")).includes("sleep") && (await countPart(S, "zzz")) === 0, JSON.stringify(o) + " zzz=" + (await countPart(S, "zzz")));
+  check("再久一點 → 打瞌睡（換成 睡覺.png，飄 Zzz）", o && o.mood === "睡覺" && o.stage === "main" && (await partOf(S, "img")).includes("sleep") && (await countPart(S, "zzz")) === 3, JSON.stringify(o) + " zzz=" + (await countPart(S, "zzz")));
   shots.push(await shot(S, "7-打瞌睡"));
   await evalIn(S, `__test.add("醒醒 {{驚訝}}")`);
   await sleep(800);

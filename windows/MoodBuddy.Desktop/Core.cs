@@ -14,7 +14,7 @@ namespace MoodBuddy
     public static class Moods
     {
         public static readonly string[] All =
-            { "平常", "傲嬌哼", "得意", "生氣", "害羞", "驚訝", "擔心提醒", "開心", "無奈", "工作中", "送達收件", "等你拍板", "出包了" };
+            { "平常", "傲嬌哼", "得意", "生氣", "害羞", "驚訝", "擔心提醒", "開心", "無奈", "工作中", "送達收件", "等你拍板", "出包了", "發呆", "睡覺" };
         public const string Fallback = "平常";
         /// <summary>閒置時用的圖（不是標籤表情；沒有就用平常的圖加動畫）。</summary>
         public const string Idle = "發呆";
@@ -50,6 +50,8 @@ namespace MoodBuddy
             ["送達收件"] = new[] { "delivered", "done", "finished" },
             ["等你拍板"] = new[] { "your call", "decide", "waiting" },
             ["出包了"] = new[] { "oops", "error", "failed" },
+            ["發呆"] = new[] { "daydream", "spacing out", "zoned out" },
+            ["睡覺"] = new[] { "sleepy", "sleep", "tired" },
         };
 
         /// <summary>日文名稱（跟 moods.js 同一份；第一個是主要名稱）。</summary>
@@ -68,6 +70,8 @@ namespace MoodBuddy
             ["送達收件"] = new[] { "完了", "お届け" },
             ["等你拍板"] = new[] { "判断待ち", "確認待ち" },
             ["出包了"] = new[] { "やらかし", "しまった" },
+            ["發呆"] = new[] { "ぼーっと", "ぼんやり" },
+            ["睡覺"] = new[] { "うとうと", "眠い" },
         };
 
         static string AliasKey(string s) => Regex.Replace(s.ToLowerInvariant(), @"[\s_\-]+", "");

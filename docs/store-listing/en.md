@@ -19,7 +19,7 @@ On ChatGPT: Settings → Personalization → Custom instructions, paste the line
 ChatGPT, Gemini, Claude, Grok, DeepSeek… The extension only looks for mood tags on the page, whichever AI wrote them. Tags work in English, Japanese or Chinese, and English is case-insensitive ({{happy}} = {{Happy}} = {{うれしい}} = {{開心}}).
 
 **Features**
-- 13 moods: normal, tsundere, smug, angry, shy, surprised, worried, happy, helpless, working, delivered, your call, oops
+- 15 moods: normal, tsundere, smug, angry, shy, surprised, worried, happy, helpless, working, delivered, your call, oops, daydream, sleepy
 - Talking animation while text is streaming
 - Idles after 1 minute and dozes off after 5 (with floating Zzz); wakes up on the next reply
 - Appears only on pages that have shown a tag, floating in from the corner
@@ -31,11 +31,20 @@ ChatGPT, Gemini, Claude, Grok, DeepSeek… The extension only looks for mood tag
 - Only scans text already shown in the tab for tags; page content is never stored or sent
 - Position, size and tagged URLs stay on your computer
 
+**Use your own character**
+Swap in your own transparent PNGs. Example prompt for an AI image tool:
+Draw this character (reference image attached) with a "happy" expression.
+- Transparent background PNG, character only
+- Same framing, size and position as the other expression images: head to thighs, centered, portrait (about 0.92:1)
+- No effects at all: no text, speech or thought bubbles, Zzz, sparkles, sweat drops, motion lines or anger marks
+Keep effects out of the image: the extension adds Zzz, talking and swaying itself, so drawn-in effects would double up. For the mouth-open version (開心_open.png), reuse the prompt and add "mouth open, everything else identical".
+Steps: see "Use your own character" in the settings page or on GitHub.
+
 Open source (MIT): https://github.com/RyanHsu255/MoodBuddy
 
 ## Screenshot captions
 1. Reply ends with {{happy}} — the character smiles
 2. Works on ChatGPT too — the character reacts as the reply arrives
-3. 13 moods, tags in English, Japanese or Chinese
+3. 15 moods, tags in English, Japanese or Chinese
 4. Idles, dozes off, and wakes up on the next reply
 5. No network, no data collection — just the storage permission

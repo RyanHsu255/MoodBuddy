@@ -20,18 +20,19 @@
     <div class="prompt">
       <div class="prompt-head"><b>中文</b><button data-copy="pZh">複製</button></div>
       <pre id="pZh">每則回覆的最後一行加上一個表情標籤，表示你現在的心情，例如 {{開心}}。
-可用的有：平常、傲嬌哼、得意、生氣、害羞、驚訝、擔心提醒、開心、無奈、工作中、送達收件、等你拍板、出包了。</pre>
+可用的有：平常、傲嬌哼、得意、生氣、害羞、驚訝、擔心提醒、開心、無奈、工作中、送達收件、等你拍板、出包了、發呆、睡覺。</pre>
     </div>
     <div class="prompt">
       <div class="prompt-head"><b>English</b><button data-copy="pEn">Copy</button></div>
       <pre id="pEn">End every reply with one mood tag on its own line, e.g. {{happy}}.
-Available: normal, tsundere, smug, angry, shy, surprised, worried, happy, helpless, working, delivered, your call, oops.</pre>
+Available: normal, tsundere, smug, angry, shy, surprised, worried, happy, helpless, working, delivered, your call, oops, daydream, sleepy.</pre>
     </div>
     <div class="prompt">
       <div class="prompt-head"><b>日本語</b><button data-copy="pJa">コピー</button></div>
       <pre id="pJa">毎回の返信の最後の行に、今の気持ちを表す表情タグを1つ付けてください。例：{{うれしい}}
-使えるタグ：ふつう、ツンデレ、ドヤ顔、怒り、照れ、びっくり、心配、うれしい、やれやれ、作業中、完了、判断待ち、やらかし</pre>
+使えるタグ：ふつう、ツンデレ、ドヤ顔、怒り、照れ、びっくり、心配、うれしい、やれやれ、作業中、完了、判断待ち、やらかし、ぼーっと、うとうと</pre>
     </div>
+    <p class="muted">「發呆」「睡覺」也可以當標籤用；另外角色閒著時也會自己發呆、打瞌睡。</p>
   </section>
 
   <section>
@@ -104,6 +105,30 @@ Available: normal, tsundere, smug, angry, shy, surprised, worried, happy, helple
           <li>選用：<code>表情_open.png</code>（張嘴版，講話時輪流換）、<code>發呆.png</code>、<code>睡覺.png</code>。</li>
           <li>建議每張同樣大小、角色位置對齊（例如 832×900），換表情才不會跳動。</li>
         </ul>
+      </li>
+      <li>用 AI 生圖的話，可以用這段提示詞（附上你的角色圖，換掉「開心」就能生其他表情）：
+        <div class="prompt">
+          <div class="prompt-head"><b>中文</b><button data-copy="iZh">複製</button></div>
+          <pre id="iZh">用這個角色（附上角色圖）畫「開心」的表情。
+- 透明背景（去背 PNG），只有人物
+- 構圖、大小、位置跟其他表情圖一致：頭頂到大腿、人物置中、直式（寬:高 約 0.92:1）
+- 不要任何特效：不要文字、對話或思考泡泡、Zzz、星星閃光、汗滴、晃動線、怒氣符號</pre>
+        </div>
+        <div class="prompt">
+          <div class="prompt-head"><b>English</b><button data-copy="iEn">Copy</button></div>
+          <pre id="iEn">Draw this character (reference image attached) with a "happy" expression.
+- Transparent background PNG, character only
+- Same framing, size and position as the other expression images: head to thighs, centered, portrait (about 0.92:1)
+- No effects at all: no text, speech or thought bubbles, Zzz, sparkles, sweat drops, motion lines or anger marks</pre>
+        </div>
+        <div class="prompt">
+          <div class="prompt-head"><b>日本語</b><button data-copy="iJa">コピー</button></div>
+          <pre id="iJa">このキャラクター（参考画像を添付）で「うれしい」表情を描いてください。
+- 透過背景のPNG、キャラクターのみ
+- ほかの表情画像と同じ構図・大きさ・位置：頭から太ももまで、中央、縦長（約 0.92:1）
+- エフェクトは一切なし：文字、吹き出し、Zzz、キラキラ、汗、動きの線、怒りマークを描かない</pre>
+        </div>
+        <p class="muted">特效不要畫在圖上：Zzz、說話時嘴巴開合、晃動都是外掛自己做的，圖上再有就會重複。張嘴版（<code>開心_open.png</code>）用同一段提示詞，加一句「嘴巴張開，其他完全一樣」。</p>
       </li>
       <li>先停用或移除商店版，再載入改好的資料夾：
         <ul>

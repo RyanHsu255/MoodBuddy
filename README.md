@@ -16,8 +16,8 @@ Made for AI chat pages: ask the AI to end each reply with a mood tag, and the ch
 **Works with any AI chat site**: ChatGPT, Gemini, Claude, Grok, DeepSeek… The extension only looks for `{{mood}}` tags on the page, whichever AI wrote them. "Claude Duet" in the store name is just how the author uses it. (The Windows desktop pet currently supports Claude Code only.)
 
 > 提示詞範例 · Prompt example：
-> 「每則回覆的最後一行加上一個表情標籤，例如 `{{開心}}`，可用的有：平常、傲嬌哼、得意、生氣、害羞、驚訝、擔心提醒、開心、無奈、工作中、送達收件、等你拍板、出包了。」
-> "End every reply with one mood tag on its own line, e.g. `{{happy}}`. Available: normal, tsundere, smug, angry, shy, surprised, worried, happy, helpless, working, delivered, your call, oops."
+> 「每則回覆的最後一行加上一個表情標籤，例如 `{{開心}}`，可用的有：平常、傲嬌哼、得意、生氣、害羞、驚訝、擔心提醒、開心、無奈、工作中、送達收件、等你拍板、出包了、發呆、睡覺。」
+> "End every reply with one mood tag on its own line, e.g. `{{happy}}`. Available: normal, tsundere, smug, angry, shy, surprised, worried, happy, helpless, working, delivered, your call, oops, daydream, sleepy."
 >
 > 標籤用中文、英文、日文都可以（英文不分大小寫）· Tags work in Chinese, English or Japanese (English is case-insensitive).
 
@@ -121,8 +121,29 @@ Put **transparent PNGs** in `extension/images/`. The bundled character was gener
 | 送達收件 | delivered | done, finished | 完了, お届け |
 | 等你拍板 | your call | decide, waiting | 判断待ち, 確認待ち |
 | 出包了 | oops | error, failed | やらかし, しまった |
+| 發呆 | daydream | spacing out, zoned out | ぼーっと, ぼんやり |
+| 睡覺 | sleepy | sleep, tired | うとうと, 眠い |
 
 圖片檔名用中文那欄 · Image files use the Chinese name (e.g. `開心.png`).
+
+**生圖提示詞 · Image prompt**（ChatGPT 等，換掉「開心」就能生其他表情 · swap "happy" for other moods）：
+
+```
+用這個角色（附上角色圖）畫「開心」的表情。
+- 透明背景（去背 PNG），只有人物
+- 構圖、大小、位置跟其他表情圖一致：頭頂到大腿、人物置中、直式（寬:高 約 0.92:1）
+- 不要任何特效：不要文字、對話或思考泡泡、Zzz、星星閃光、汗滴、晃動線、怒氣符號
+```
+
+```
+Draw this character (reference image attached) with a "happy" expression.
+- Transparent background PNG, character only
+- Same framing, size and position as the other expression images: head to thighs, centered, portrait (about 0.92:1)
+- No effects at all: no text, speech or thought bubbles, Zzz, sparkles, sweat drops, motion lines or anger marks
+```
+
+特效不要畫在圖上：Zzz、說話時嘴巴開合、晃動都是外掛自己做的，圖上再有就會重複。張嘴版（`開心_open.png`）用同一段提示詞，加一句「嘴巴張開，其他完全一樣」。
+Keep effects out of the image: the extension adds Zzz, talking and swaying itself, so drawn-in effects would double up. For the mouth-open version (`開心_open.png`), reuse the prompt and add "mouth open, everything else identical".
 
 
 ---

@@ -263,8 +263,8 @@ namespace MoodBuddy
                 nod.KeyFrames.Add(new EasingDoubleKeyFrame(2.5, KeyTime.FromPercent(0.75)) { EasingFunction = new SineEase() });
                 nod.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromPercent(1)) { EasingFunction = new SineEase() });
                 IdleRotate.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty, nod);
-                // 沒有 睡覺.png（用平常的圖）→ Zzz 往右上飄；有睡覺圖就用圖本身的樣子
-                if (LoadImage(Moods.Sleep) == null) ZzzLayer.Visibility = Visibility.Visible;
+                // Zzz 往右上飄
+                ZzzLayer.Visibility = Visibility.Visible;
                 double w = settings.Size;
                 int i = 0;
                 foreach (var z in new[] { Z1, Z2, Z3 })
