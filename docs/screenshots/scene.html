@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>MoodBuddy screenshot</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; }
+  body { font: 18px/1.6 "Microsoft JhengHei", "Yu Gothic UI", "Segoe UI", sans-serif; background: #f3f1ee; color: #222; position: relative; }
+  .cap { position: absolute; left: 0; right: 0; top: 0; height: 150px; background: linear-gradient(135deg, #2f3a4a, #46566e); color: #fff;
+         display: flex; flex-direction: column; justify-content: center; padding: 0 64px; }
+  .cap h1 { margin: 0; font-size: 44px; line-height: 1.2; letter-spacing: .5px; }
+  .cap p { margin: 6px 0 0; font-size: 20px; opacity: .85; }
+  .cap .brand { position: absolute; right: 48px; top: 22px; font-size: 16px; opacity: .7; }
+  .win { position: absolute; left: 48px; top: 176px; width: 700px; height: 600px; background: #fff; border-radius: 14px;
+         box-shadow: 0 8px 30px #0002; overflow: hidden; display: flex; }
+  .side { width: 170px; background: #f6f6f8; border-right: 1px solid #eee; padding: 18px 14px; font-size: 14px; color: #888; }
+  .side div { padding: 7px 10px; border-radius: 8px; margin-bottom: 4px; }
+  .side .on { background: #e9eaf0; color: #333; }
+  .main { flex: 1; display: flex; flex-direction: column; }
+  .bar { height: 50px; border-bottom: 1px solid #eee; display: flex; align-items: center; padding: 0 20px; font-weight: bold; color: #555; font-size: 15px; }
+  .chat { flex: 1; padding: 22px 26px; display: flex; flex-direction: column; gap: 16px; }
+  .u { align-self: flex-end; background: #e8eefc; padding: 10px 16px; border-radius: 16px 16px 4px 16px; max-width: 75%; }
+  .a { align-self: flex-start; max-width: 92%; }
+  .a .who { font-size: 13px; color: #999; margin-bottom: 2px; }
+  .tag { background: #fff3d6; color: #a0620e; border-radius: 6px; padding: 0 6px; font-weight: bold; }
+  .input { margin: 0 22px 20px; border: 1px solid #ddd; border-radius: 12px; padding: 12px 16px; color: #aaa; font-size: 15px; }
+  .pet { position: absolute; right: 10px; bottom: -40px; height: 700px; filter: drop-shadow(0 8px 18px #0003); transform-origin: 50% 100%; }
+  .grid { position: absolute; left: 36px; right: 36px; top: 166px; bottom: 16px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px 8px; }
+  .grid figure { margin: 0; text-align: center; background: #fff; border-radius: 12px; padding: 0 0 6px; box-shadow: 0 3px 10px #0001; overflow: hidden; display: flex; flex-direction: column; }
+  .grid .ph { flex: 1; overflow: hidden; position: relative; }
+  .grid img { position: absolute; left: 50%; top: 4px; width: 210%; transform: translateX(-50%); }
+  .grid figcaption { font-size: 15px; font-weight: bold; }
+  .grid figcaption small { display: block; font-weight: normal; color: #888; font-size: 13px; }
+  .lab { position: absolute; top: 172px; background: #2f3a4a; color: #fff; border-radius: 20px; padding: 6px 18px; font-size: 22px; font-weight: bold; z-index: 2; }
+  .zzz { position: absolute; font: bold 44px sans-serif; color: #7a8cff; text-shadow: 0 0 6px #fff; }
+  .think { position: absolute; background: #fff; border-radius: 20px; padding: 10px 18px; box-shadow: 0 4px 14px #0002; font-size: 22px; color: #666; }
+  .card { position: absolute; left: 48px; top: 200px; width: 700px; background: #fff; border-radius: 14px; box-shadow: 0 8px 30px #0002; padding: 28px 36px; }
+  .card h2 { margin: 0 0 14px; font-size: 26px; }
+  .card li { margin: 10px 0; font-size: 21px; list-style: none; }
+  .card li::before { content: "✔"; color: #2e9e5b; font-weight: bold; margin-right: 12px; }
+  .perm { display: inline-block; margin-top: 10px; background: #eef7f1; color: #1e7a45; border-radius: 8px; padding: 6px 14px; font-weight: bold; font-size: 18px; }
+</style></head>
+<body>
+<div class="cap"><span class="brand">MoodBuddy</span><h1 id="t"></h1><p id="s"></p></div>
+<div id="stage"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const scene = q.get("scene") || "1", lang = q.get("lang") || "zh";
+const IMG = "../../extension/images/";
+const T = {
+  zh: {
+    c: ["回覆寫 {{開心}}，角色就開心", "ChatGPT、Claude、Gemini… 任何 AI 都能用", "13 種表情，中英日標籤都認得", "閒著就發呆、打瞌睡，有新回覆馬上醒", "不連網、不收集資料"],
+    s: ["AI 回覆最後加一個表情標籤，右下角的角色就跟著換表情", "外掛只看網頁上的表情標籤，不管是哪家 AI", "{{開心}} = {{happy}} = {{うれしい}}", "平常輕輕晃，1 分鐘發呆，5 分鐘打瞌睡", "只讀分頁上已顯示的文字，頁面內容不儲存、不傳送"],
+    side: ["新對話", "週報整理", "旅遊行程", "程式除錯"], bar: "AI 助理", you: "你", ai: "AI", input: "輸入訊息…",
+    q1: "幫我把這份會議記錄整理成三個重點", a1: "整理好了！三個重點是：預算確認、時程提前一週、下週二再開一次會。",
+    q2: "這段程式為什麼會當掉？", a2: "找到了，第 42 行的陣列沒有先檢查是不是空的。加一行判斷就好，已經幫你改好了。",
+    st: ["平常：輕輕晃", "1 分鐘：發呆", "5 分鐘：打瞌睡"],
+    names: ["平常","傲嬌哼","得意","生氣","害羞","驚訝","擔心提醒","開心","無奈","工作中","送達收件","等你拍板","出包了","發呆"],
+    privH: "你的頁面內容只留在你的電腦", priv: ["沒有任何網路請求", "只找 {{表情}} 標籤，不儲存、不傳送頁面文字", "設定和位置只存在這台電腦", "開放原始碼（MIT），程式碼公開可查"], perm: "權限：只有 storage" },
+  en: {
+    c: ["Reply ends with {{happy}} — she smiles", "Works with ChatGPT, Claude, Gemini… any AI", "13 moods, tags in English, Japanese or Chinese", "Idles, dozes off, wakes on the next reply", "No network, no data collection"],
+    s: ["Ask your AI to end each reply with a mood tag, and the corner character reacts", "The extension only looks for mood tags on the page, whichever AI wrote them", "{{happy}} = {{うれしい}} = {{開心}}", "Gentle sway at rest, idle after 1 min, dozing after 5", "Only reads text already shown in the tab; nothing is stored or sent"],
+    side: ["New chat", "Weekly report", "Trip plan", "Debugging"], bar: "AI Assistant", you: "You", ai: "AI", input: "Type a message…",
+    q1: "Summarize these meeting notes into three points", a1: "Done! Budget approved, timeline moved up a week, and a follow-up meeting next Tuesday.",
+    q2: "Why does this code crash?", a2: "Found it — line 42 reads the array without checking whether it's empty. I've added the check for you.",
+    st: ["Rest: gentle sway", "1 min: idle", "5 min: dozing"],
+    names: ["normal","tsundere","smug","angry","shy","surprised","worried","happy","helpless","working","delivered","your call","oops","idle"],
+    privH: "Your page content stays on your computer", priv: ["No network requests at all", "Only looks for {{mood}} tags; page text is never stored or sent", "Settings and position stay on this computer", "Open source (MIT) — check the code yourself"], perm: "Permission: storage only" },
+  ja: {
+    c: ["返信に {{うれしい}}、キャラクターもにっこり", "ChatGPT・Claude・Gemini… どのAIでもOK", "13種類の表情、タグは日本語・英語・中国語OK", "放っておくと、ぼーっと→うとうと", "通信なし・データ収集なし"],
+    s: ["返信の最後に表情タグを付けてもらうだけで、右下のキャラクターが表情を変えます", "ページ上の表情タグだけを見るので、AIの種類は問いません", "{{うれしい}} = {{happy}} = {{開心}}", "ふだんはゆらゆら、1分でぼーっと、5分でうとうと。返信でパッと起きる", "タブに表示済みの文字だけを読み、保存も送信もしません"],
+    side: ["新しいチャット", "週報まとめ", "旅行プラン", "デバッグ"], bar: "AIアシスタント", you: "あなた", ai: "AI", input: "メッセージを入力…",
+    q1: "この議事録を3つのポイントにまとめて", a1: "まとめました！予算の承認、スケジュールを1週間前倒し、来週火曜にもう一度打ち合わせ、の3点です。",
+    q2: "このコード、なんで落ちるの？", a2: "見つけました。42行目で配列が空かどうか確認していません。チェックを1行追加しておきました。",
+    st: ["ふだん：ゆらゆら", "1分：ぼーっと", "5分：うとうと"],
+    names: ["ふつう","ツンデレ","ドヤ顔","怒り","照れ","びっくり","心配","うれしい","やれやれ","作業中","完了","判断待ち","やらかし","ぼーっと"],
+    privH: "ページの内容はあなたのパソコンの中だけ", priv: ["ネットワーク通信は一切なし", "{{表情}} タグを探すだけ。ページの文字は保存も送信もしない", "設定と位置はこのパソコンにだけ保存", "オープンソース（MIT）、コードは公開"], perm: "権限：storage のみ" }
+}[lang];
+const ZH = ["平常","傲嬌哼","得意","生氣","害羞","驚訝","擔心提醒","開心","無奈","工作中","送達收件","等你拍板","出包了","發呆"];
+const tagOf = (zh) => T.names[ZH.indexOf(zh)];
+const esc = (s) => s.replace(/\{\{([^}]+)\}\}/g, '<span class="tag">{{$1}}</span>');
+document.getElementById("t").innerHTML = T.c[scene - 1];
+document.getElementById("s").textContent = T.s[scene - 1];
+const st = document.getElementById("stage");
+function chat(q, a, tag, extra = "") {
+  return `<div class="win"><div class="side">${T.side.map((x, i) => `<div class="${i ? "" : "on"}">${x}</div>`).join("")}</div>
+    <div class="main"><div class="bar">${T.bar}</div><div class="chat">
+    <div class="u">${q}</div><div class="a"><div class="who">${T.ai}</div>${a}${tag ? "<br>" + esc("{{" + tag + "}}") : ""}</div>${extra}
+    </div><div class="input">${T.input}</div></div></div>`;
+}
+const pet = (file, style = "") => `<img class="pet" src="${IMG}${encodeURIComponent(file)}.png" style="${style}">`;
+if (scene === "1") st.innerHTML = chat(T.q1, T.a1, tagOf("開心")) + pet("開心");
+if (scene === "2") st.innerHTML = chat(T.q2, T.a2, tagOf("得意")) + pet("得意");
+if (scene === "3") st.innerHTML = `<div class="grid">${ZH.map((z, i) => `<figure><div class="ph"><img src="${IMG}${encodeURIComponent(z)}.png"></div><figcaption>${T.names[i]}${lang === "zh" ? "" : `<small>${z}</small>`}</figcaption></figure>`).join("")}</div>`;
+if (scene === "4") st.innerHTML = pet("平常", "height:640px;right:auto;left:20px;bottom:-30px")
+  + pet("發呆", "height:660px;right:auto;left:420px;bottom:-30px")
+  + pet("平常", "height:640px;right:10px;bottom:-30px;transform:rotate(4deg) translateY(10px)")
+  + `<div class="zzz" style="right:120px;top:250px">z</div><div class="zzz" style="right:80px;top:195px;font-size:58px">Z</div><div class="zzz" style="right:36px;top:170px;font-size:72px">Z</div>`
+  + T.st.map((x, i) => `<div class="lab" style="left:${[110, 520, 940][i]}px">${x}</div>`).join("");
+if (scene === "5") st.innerHTML = `<div class="card"><h2>${T.privH}</h2><ul style="padding:0;margin:0">${T.priv.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><span class="perm">${T.perm}</span></div>` + pet("平常");
+</script>
+</body></html>

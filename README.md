@@ -1,5 +1,7 @@
 # 表情小助手 MoodBuddy
 
+![MoodBuddy](docs/screenshots/en-1.png)
+
 **Chrome／Firefox 擴充功能 ＋ Windows 桌寵 · Chrome / Firefox extension + Windows desktop pet**
 
 > 📖 **[教學 · Tutorial](docs/tutorial.md)**
