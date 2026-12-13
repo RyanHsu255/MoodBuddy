@@ -7,7 +7,6 @@
   window.__moodBuddyLoaded = true;
 
   const M = MOODBUDDY;
-  const MOOD_SET = new Set(M.MOODS);
   const TAG_RE = /\{\{\s*([^{}\r\n]{1,16}?)\s*\}\}/g;
   const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA", "INPUT", "SELECT", "TEMPLATE", "SVG", "CANVAS"]);
   const HOST_KEY = location.hostname || "(本機檔案)";
@@ -57,7 +56,7 @@
   }
 
   function normalizeMood(name) {
-    return MOOD_SET.has(name) ? name : M.FALLBACK; // 不認識的名字 → 平常
+    return M.resolve(name) || M.FALLBACK; // 中文或英文名都可以；不認識的名字 → 平常
   }
 
   // ---------- 圖層 ----------

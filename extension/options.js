@@ -116,7 +116,8 @@
     img.alt = "";
     img.addEventListener("error", () => { img.replaceWith(Object.assign(document.createElement("span"), { className: "missing", textContent: "缺圖" })); });
     li.appendChild(img);
-    li.appendChild(document.createTextNode("{{" + m + "}}"));
+    const en = (M.EN[m] || [])[0];
+    li.appendChild(document.createTextNode("{{" + m + "}}" + (en ? " / {{" + en + "}}" : "")));
     $("moodList").appendChild(li);
   }
 

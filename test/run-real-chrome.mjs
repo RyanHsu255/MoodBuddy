@@ -140,6 +140,11 @@ try {
   await step(`__test.add("回覆……{{得意}}")`, "得意", "新訊息 {{得意}} → 得意");
   shots.push(await shot(S, "2-得意"));
   await step(`__test.add("{{亂寫}}")`, "平常", "不認識的 {{亂寫}} → 平常");
+  // 英文名稱：不分大小寫，空白／底線／連字號都可以
+  await step(`__test.add("Done! {{Happy}}")`, "開心", "英文 {{Happy}} → 開心");
+  await step(`__test.add("{{your call}}")`, "等你拍板", "英文 {{your call}}（有空白）→ 等你拍板");
+  await step(`__test.add("{{OOPS}}")`, "出包了", "英文 {{OOPS}}（全大寫）→ 出包了");
+  await step(`__test.add("{{tsundere}}")`, "傲嬌哼", "英文 {{tsundere}} → 傲嬌哼");
   await step(`document.getElementById("split").click()`, "驚訝", "拆在好幾個元素裡的標籤 → 驚訝");
   await step(`document.getElementById("stream").click(); new Promise(r=>setTimeout(r,1200))`, "出包了", "一個字一個字打出來 → 出包了");
   await step(`__test.add("{{害羞}}")`, "害羞", "缺圖的 害羞 → 改顯示 平常.png", "fallback");
@@ -159,7 +164,7 @@ try {
 
   check("頁面的全域 img 樣式沒有影響浮動圖", !/border|red/.test(o.style), o.style);
   const pageTextUnchanged = await evalIn(S, `document.getElementById("log").children.length`);
-  check("頁面內容只多了自己加的訊息（擴充功能沒改內容）", pageTextUnchanged === 9, "訊息數 " + pageTextUnchanged);
+  check("頁面內容只多了自己加的訊息（擴充功能沒改內容）", pageTextUnchanged === 13, "訊息數 " + pageTextUnchanged);
 
   // 用設定頁改設定（擴充功能自己的頁面才有 chrome.storage）
   const opt = await openTab();

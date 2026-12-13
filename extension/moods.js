@@ -5,6 +5,23 @@ var MOODBUDDY = {
     "平常", "傲嬌哼", "得意", "生氣", "害羞", "驚訝", "擔心提醒",
     "開心", "無奈", "工作中", "送達收件", "等你拍板", "出包了"
   ],
+  // 英文名稱（不分大小寫，空白、底線、連字號都忽略：Your Call = your_call = yourcall）
+  // 每個表情第一個英文名是主要的，教學和提示詞用它；後面是也能用的別名。
+  EN: {
+    "平常": ["normal", "neutral", "calm"],
+    "傲嬌哼": ["tsundere", "hmph", "pout"],
+    "得意": ["smug", "proud"],
+    "生氣": ["angry", "mad"],
+    "害羞": ["shy", "blush", "embarrassed"],
+    "驚訝": ["surprised", "shocked", "wow"],
+    "擔心提醒": ["worried", "warning", "reminder", "concerned"],
+    "開心": ["happy", "joy", "glad"],
+    "無奈": ["helpless", "sigh", "resigned"],
+    "工作中": ["working", "busy", "thinking"],
+    "送達收件": ["delivered", "done", "finished"],
+    "等你拍板": ["your call", "decide", "waiting"],
+    "出包了": ["oops", "error", "failed"]
+  },
   FALLBACK: "平常",
   DEFAULTS: {
     enabled: true,      // 總開關
@@ -16,4 +33,20 @@ var MOODBUDDY = {
   },
   SIZE_MIN: 60,
   SIZE_MAX: 480
+};
+
+// 標籤名稱 → 表情（中文原名或英文名都可以）；認不得回 null
+MOODBUDDY.aliasKey = function (s) { return String(s).toLowerCase().replace(/[\s_\-]+/g, ""); };
+MOODBUDDY.ALIAS = (function () {
+  var map = {};
+  MOODBUDDY.MOODS.forEach(function (zh) {
+    map[zh] = zh;
+    (MOODBUDDY.EN[zh] || []).forEach(function (en) { map[MOODBUDDY.aliasKey(en)] = zh; });
+  });
+  return map;
+})();
+MOODBUDDY.resolve = function (name) {
+  if (name == null) return null;
+  var s = String(name).trim();
+  return MOODBUDDY.ALIAS[s] || MOODBUDDY.ALIAS[MOODBUDDY.aliasKey(s)] || null;
 };

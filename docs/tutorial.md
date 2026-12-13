@@ -21,6 +21,15 @@ Both ways need Claude to end each reply with a `{{mood}}` tag. Paste this text i
 可用的有：平常、傲嬌哼、得意、生氣、害羞、驚訝、擔心提醒、開心、無奈、工作中、送達收件、等你拍板、出包了。
 ```
 
+英文版（給英文對話用；中英標籤都認得，英文不分大小寫）· English version (Chinese and English tags both work):
+
+```
+End every reply with one mood tag on its own line, e.g. {{happy}}.
+Available: normal, tsundere, smug, angry, shy, surprised, worried, happy, helpless, working, delivered, your call, oops.
+```
+
+完整對照表見 README 的「圖片 · Images」段 · Full name list: see the *Images* section of the README.
+
 - **任何 AI 聊天網頁**（ChatGPT、Gemini、Claude、Grok…）：貼到那家 AI 的「自訂指示／個人化／個人偏好」設定裡（每個對話都會套用；位置各家不同，通常在設定頁）。外掛不管是哪家 AI，只看網頁上有沒有 `{{表情}}`。
   **Any AI chat site** (ChatGPT, Gemini, Claude, Grok…): paste it into that AI's *custom instructions / personalization / personal preferences* (usually in Settings). The extension works with any AI — it only looks for `{{mood}}` on the page.
 - **claude.ai 網頁**：設定 → 個人資料 →「個人偏好」（每個對話都會套用）。

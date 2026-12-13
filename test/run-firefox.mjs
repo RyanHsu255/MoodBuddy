@@ -117,6 +117,11 @@ try {
   await sleep(1500);
   shots.push(await shot("2-生氣"));
 
+  // 英文標籤（看截圖：應該是「開心」）
+  await evalIn(`__test.add("<p>Done! {{Happy}}</p>")`);
+  await sleep(1500);
+  shots.push(await shot("2b-英文Happy"));
+
   // 沒標籤的網頁 → 不出現；出現第一個標籤才出來
   await go(`${origin}/notag.html`);
   await sleep(2500);

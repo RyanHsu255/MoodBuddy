@@ -3,6 +3,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -24,6 +25,10 @@ Environment.SetEnvironmentVariable("MOODBUDDY_DATA", tmp);
 Check("取最後一個標籤", Moods.LastTag("先 {{開心}} 後 {{ 得意 }}") == "得意");
 Check("沒有標籤回 null", Moods.LastTag("沒有") == null);
 Check("不認識的名稱→平常", Moods.Normalize("亂寫") == "平常");
+Check("英文 Happy → 開心", Moods.Normalize("Happy") == "開心");
+Check("英文 your call／your_call／YOUR-CALL → 等你拍板", Moods.Normalize("your call") == "等你拍板" && Moods.Normalize("your_call") == "等你拍板" && Moods.Normalize("YOUR-CALL") == "等你拍板");
+Check("每個表情都有英文名", Moods.All.All(m => Moods.English.ContainsKey(m) && Moods.English[m].Length > 0));
+Check("英文別名沒有重複對到兩個表情", Moods.English.SelectMany(kv => kv.Value.Select(v => v.ToLowerInvariant().Replace(" ", ""))).GroupBy(x => x).All(g => g.Count() == 1));
 
 // ---- 對話紀錄 ----
 var tr = Path.Combine(tmp, "t.jsonl");
@@ -46,6 +51,7 @@ Check("等你決定→等你拍板", Hook.Decide(J(new { hook_event_name = "Noti
 var st1 = Hook.Decide(J(new { hook_event_name = "Stop", last_assistant_message = "完成 {{送達收件}}" }));
 Check("回覆完→用 last_assistant_message 的標籤", st1?.Mood == "送達收件" && st1.Reply);
 Check("回覆完、沒給訊息→讀對話紀錄", Hook.Decide(J(new { hook_event_name = "Stop", transcript_path = tr }))?.Mood == "得意");
+Check("回覆完、英文標籤 {{Smug}} → 得意", Hook.Decide(J(new { hook_event_name = "Stop", last_assistant_message = "Done {{Smug}}" }))?.Mood == "得意");
 Check("回覆完、沒有標籤→平常", Hook.Decide(J(new { hook_event_name = "Stop", last_assistant_message = "沒標籤" }))?.Mood == "平常");
 Check("其它事件不換表情", Hook.Decide(J(new { hook_event_name = "PreToolUse" })) == null);
 Check("壞掉的 JSON 不當機", Hook.Decide("{壞掉") == null);

@@ -30,9 +30,50 @@ namespace MoodBuddy
             return last;
         }
 
+        /// <summary>英文名稱（跟瀏覽器外掛的 moods.js 同一份）。第一個是主要名稱，後面是別名。
+        /// 不分大小寫，空白、底線、連字號都忽略：Your Call = your_call = yourcall。</summary>
+        public static readonly Dictionary<string, string[]> English = new()
+        {
+            ["平常"] = new[] { "normal", "neutral", "calm" },
+            ["傲嬌哼"] = new[] { "tsundere", "hmph", "pout" },
+            ["得意"] = new[] { "smug", "proud" },
+            ["生氣"] = new[] { "angry", "mad" },
+            ["害羞"] = new[] { "shy", "blush", "embarrassed" },
+            ["驚訝"] = new[] { "surprised", "shocked", "wow" },
+            ["擔心提醒"] = new[] { "worried", "warning", "reminder", "concerned" },
+            ["開心"] = new[] { "happy", "joy", "glad" },
+            ["無奈"] = new[] { "helpless", "sigh", "resigned" },
+            ["工作中"] = new[] { "working", "busy", "thinking" },
+            ["送達收件"] = new[] { "delivered", "done", "finished" },
+            ["等你拍板"] = new[] { "your call", "decide", "waiting" },
+            ["出包了"] = new[] { "oops", "error", "failed" },
+        };
+
+        static string AliasKey(string s) => Regex.Replace(s.ToLowerInvariant(), @"[\s_\-]+", "");
+
+        static readonly Dictionary<string, string> Alias = BuildAlias();
+        static Dictionary<string, string> BuildAlias()
+        {
+            var map = new Dictionary<string, string>();
+            foreach (var zh in All)
+            {
+                map[zh] = zh;
+                if (English.TryGetValue(zh, out var ens))
+                    foreach (var en in ens) map[AliasKey(en)] = zh;
+            }
+            return map;
+        }
+
+        /// <summary>中文或英文名稱 → 表情；認不得回 null。</summary>
+        public static string? Resolve(string? name)
+        {
+            if (name == null) return null;
+            var s = name.Trim();
+            return Alias.TryGetValue(s, out var a) ? a : Alias.TryGetValue(AliasKey(s), out var b) ? b : null;
+        }
+
         /// <summary>不認識的名稱一律當「平常」。</summary>
-        public static string Normalize(string? name) =>
-            name != null && All.Contains(name) ? name : Fallback;
+        public static string Normalize(string? name) => Resolve(name) ?? Fallback;
     }
 
     /// <summary>資料放在 %LOCALAPPDATA%\MoodBuddy（測試時用環境變數 MOODBUDDY_DATA 換地方）。</summary>
