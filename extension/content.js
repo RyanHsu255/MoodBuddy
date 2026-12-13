@@ -102,6 +102,9 @@
     imgEl.dataset.file = fileNames(name)[0];
     imgEl.src = imageUrl(imgEl.dataset.file);
     setFlag(imgEl, "calm", name === M.FALLBACK); // 平常：輕輕晃
+    // 睡覺（閒置打瞌睡或 {{打瞌睡}} 標籤）：點頭＋頭上飄 Zzz
+    setFlag(imgEl, "sleep", name === M.SLEEP);
+    if (name === M.SLEEP) addZzz(); else if (boxEl) boxEl.querySelectorAll(".zzz").forEach((z) => z.remove());
     probeOpen(name);
     probeOpen(M.FALLBACK);
   }
@@ -187,11 +190,11 @@
     setFlag(imgEl, "sleep", state === "sleep");
     boxEl.querySelectorAll(".zzz").forEach((z) => z.remove());
     setImage(state === "sleep" ? M.SLEEP : M.IDLE); // 沒有這張圖會自動改用平常
-    if (state === "idle") startIdleMouth(); else { stopIdleMouth(); addZzz(); }
+    if (state === "idle") startIdleMouth(); else stopIdleMouth();
   }
   // 打瞌睡：頭上飄 Zzz
   function addZzz() {
-    if (idleState !== "sleep" || !boxEl || boxEl.querySelector(".zzz")) return;
+    if (!boxEl || boxEl.querySelector(".zzz")) return;
     {
       for (let i = 0; i < 3; i++) {
         const z = document.createElement("span");

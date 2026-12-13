@@ -198,6 +198,7 @@ namespace MoodBuddy
             mood = Moods.Normalize(name);
             StopTalking();
             ShowImage(mood, false);
+            StopIdleAnimation();
             // 剛回覆完：說話動畫一下，之後過一陣子回到平常
             if (reply && settings.Talk && LoadImage(mood + "_open") != null)
             {
@@ -210,7 +211,8 @@ namespace MoodBuddy
                 calmTimer.Interval = TimeSpan.FromSeconds(settings.CalmSec);
                 calmTimer.Start();
             }
-            ScheduleIdle();
+            ScheduleIdle(); // 會先把閒置狀態叫醒
+            if (mood == Moods.Sleep) StartSleepAnimation(); // {{打瞌睡}} 標籤：點頭＋Zzz
             UpdateCalm();
             WriteState();
         }
@@ -225,7 +227,7 @@ namespace MoodBuddy
                 IdleShift.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty,
                     new DoubleAnimation(0, -1, TimeSpan.FromSeconds(1.5)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase() });
             }
-            else if (idleState.Length == 0)
+            else if (idleState.Length == 0 && mood != Moods.Sleep)
             {
                 IdleRotate.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty, null);
                 IdleShift.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, null);
@@ -262,35 +264,39 @@ namespace MoodBuddy
                 IdleRotate.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty,
                     new DoubleAnimation(-1.2, 1.2, TimeSpan.FromSeconds(2.25)) { AutoReverse = true, RepeatBehavior = forever, EasingFunction = new SineEase() });
             }
-            else
-            {
-                // 頭慢慢點一下
-                var nod = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromSeconds(3.2), RepeatBehavior = forever };
-                nod.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromPercent(0)));
-                nod.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromPercent(0.6)));
-                nod.KeyFrames.Add(new EasingDoubleKeyFrame(2.5, KeyTime.FromPercent(0.75)) { EasingFunction = new SineEase() });
-                nod.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromPercent(1)) { EasingFunction = new SineEase() });
-                IdleRotate.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty, nod);
-                // Zzz 往右上飄
-                ZzzLayer.Visibility = Visibility.Visible;
-                double w = settings.Size;
-                int i = 0;
-                foreach (var z in new[] { Z1, Z2, Z3 })
-                {
-                    System.Windows.Controls.Canvas.SetLeft(z, w * 0.62);
-                    System.Windows.Controls.Canvas.SetTop(z, w * 0.12);
-                    var begin = TimeSpan.FromSeconds(0.9 * i++);
-                    z.BeginAnimation(OpacityProperty, new DoubleAnimationUsingKeyFrames
-                    {
-                        Duration = TimeSpan.FromSeconds(2.7), RepeatBehavior = forever, BeginTime = begin,
-                        KeyFrames = { new LinearDoubleKeyFrame(0, KeyTime.FromPercent(0)), new LinearDoubleKeyFrame(1, KeyTime.FromPercent(0.2)), new LinearDoubleKeyFrame(0, KeyTime.FromPercent(1)) }
-                    });
-                    var tt = (System.Windows.Media.TranslateTransform)z.RenderTransform;
-                    tt.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, new DoubleAnimation(0, 18, TimeSpan.FromSeconds(2.7)) { RepeatBehavior = forever, BeginTime = begin });
-                    tt.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, new DoubleAnimation(0, -40, TimeSpan.FromSeconds(2.7)) { RepeatBehavior = forever, BeginTime = begin });
-                }
-            }
+            else StartSleepAnimation();
             WriteState();
+        }
+
+        // 睡覺（閒置打瞌睡或 {{打瞌睡}} 標籤）：頭慢慢點、Zzz 往右上飄
+        void StartSleepAnimation()
+        {
+            var forever = RepeatBehavior.Forever;
+            // 頭慢慢點一下
+            var nod = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromSeconds(3.2), RepeatBehavior = forever };
+            nod.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromPercent(0)));
+            nod.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromPercent(0.6)));
+            nod.KeyFrames.Add(new EasingDoubleKeyFrame(2.5, KeyTime.FromPercent(0.75)) { EasingFunction = new SineEase() });
+            nod.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromPercent(1)) { EasingFunction = new SineEase() });
+            IdleRotate.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty, nod);
+            // Zzz 往右上飄
+            ZzzLayer.Visibility = Visibility.Visible;
+            double w = settings.Size;
+            int i = 0;
+            foreach (var z in new[] { Z1, Z2, Z3 })
+            {
+                System.Windows.Controls.Canvas.SetLeft(z, w * 0.62);
+                System.Windows.Controls.Canvas.SetTop(z, w * 0.12);
+                var begin = TimeSpan.FromSeconds(0.9 * i++);
+                z.BeginAnimation(OpacityProperty, new DoubleAnimationUsingKeyFrames
+                {
+                    Duration = TimeSpan.FromSeconds(2.7), RepeatBehavior = forever, BeginTime = begin,
+                    KeyFrames = { new LinearDoubleKeyFrame(0, KeyTime.FromPercent(0)), new LinearDoubleKeyFrame(1, KeyTime.FromPercent(0.2)), new LinearDoubleKeyFrame(0, KeyTime.FromPercent(1)) }
+                });
+                var tt = (System.Windows.Media.TranslateTransform)z.RenderTransform;
+                tt.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, new DoubleAnimation(0, 18, TimeSpan.FromSeconds(2.7)) { RepeatBehavior = forever, BeginTime = begin });
+                tt.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, new DoubleAnimation(0, -40, TimeSpan.FromSeconds(2.7)) { RepeatBehavior = forever, BeginTime = begin });
+            }
         }
 
         void StopIdleAnimation()

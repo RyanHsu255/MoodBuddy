@@ -165,6 +165,9 @@ try {
   await step(`__test.add("完了です {{ドヤ顔}}")`, "得意", "日文 {{ドヤ顔}} → 得意");
   await step(`__test.add("zzz {{sleepy}}")`, "睡覺", "{{sleepy}} → 睡覺");
   await step(`__test.add("好睏 {{打瞌睡}}")`, "睡覺", "{{打瞌睡}} → 睡覺");
+  check("{{打瞌睡}} 標籤也會點頭、飄 Zzz", (await countPart(S, "zzz")) === 3 && (await partOf(S, "img")).includes("sleep"), "zzz=" + (await countPart(S, "zzz")));
+  await step(`__test.add("{{ぼーっと}}")`, "發呆", "{{ぼーっと}} → 發呆（Zzz 消失）");
+  check("換成別的表情 → Zzz 消失", (await countPart(S, "zzz")) === 0);
   await step(`document.getElementById("split").click()`, "驚訝", "拆在好幾個元素裡的標籤 → 驚訝");
   await step(`__test.add("{{angry}}")`, "生氣", "只有英文檔名 angry.png → 生氣");
   o = await overlay(S);
@@ -200,7 +203,7 @@ try {
 
   check("頁面的全域 img 樣式沒有影響浮動圖", !/border|red/.test(o.style), o.style);
   const pageTextUnchanged = await evalIn(S, `document.getElementById("log").children.length`);
-  check("頁面內容只多了自己加的訊息（擴充功能沒改內容）", pageTextUnchanged === 19, "訊息數 " + pageTextUnchanged);
+  check("頁面內容只多了自己加的訊息（擴充功能沒改內容）", pageTextUnchanged === 20, "訊息數 " + pageTextUnchanged);
 
   // 用設定頁改設定（擴充功能自己的頁面才有 chrome.storage）
   const opt = await openTab();

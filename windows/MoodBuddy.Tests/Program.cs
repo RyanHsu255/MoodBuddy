@@ -152,6 +152,10 @@ if (File.Exists(exePath))
     Thread.Sleep(3000);
     st = State();
     Check("4 秒 → 打瞌睡，冒 Zzz", st?["idle"]?.GetValue<string>() == "sleep" && st?["zzz"]?.GetValue<bool>() == true, st?.ToJsonString() ?? "");
+    SendHook("Stop", new { hook_event_name = "Stop", last_assistant_message = "好睏 {{打瞌睡}}" });
+    Thread.Sleep(1000);
+    st = State();
+    Check("回覆 {{打瞌睡}} → 睡覺，飄 Zzz", st?["mood"]?.GetValue<string>() == "睡覺" && st?["zzz"]?.GetValue<bool>() == true, st?.ToJsonString() ?? "");
     SendHook("Notification", new { hook_event_name = "Notification" });
     Thread.Sleep(1200);
     st = State();
