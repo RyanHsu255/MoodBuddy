@@ -174,10 +174,19 @@ try {
   check("文字停了 → 閉嘴、表情＝得意", after && after.mood === "得意" && !after.src.includes("_open"), JSON.stringify(after));
   shots.push(await shot(S, "2b-得意閉嘴"));
   await step(`__test.add("{{工作中}}")`, "工作中", "回到 工作中");
+  // 沒有新標籤：文字一直在跑也不開口
+  await sleep(2500);
+  await evalIn(S, `(() => { const d = __test.add(""); const t = document.createTextNode(""); d.appendChild(t);
+    const s = "這段沒有表情標籤，只是一般文字一個字一個字慢慢出來，嘴巴不該動。"; let i = 0;
+    const id = setInterval(() => { t.data = s.slice(0, ++i); if (i >= s.length) clearInterval(id); }, 50); })()`);
+  const quiet = [];
+  for (let k = 0; k < 14; k++) { await sleep(100); const f = await overlay(S); quiet.push(f && f.src.includes("_open") ? "開" : "閉"); }
+  check("文字在跑但沒有新標籤 → 不開口", !quiet.includes("開"), quiet.join(""));
+  await sleep(1000);
 
   check("頁面的全域 img 樣式沒有影響浮動圖", !/border|red/.test(o.style), o.style);
   const pageTextUnchanged = await evalIn(S, `document.getElementById("log").children.length`);
-  check("頁面內容只多了自己加的訊息（擴充功能沒改內容）", pageTextUnchanged === 13, "訊息數 " + pageTextUnchanged);
+  check("頁面內容只多了自己加的訊息（擴充功能沒改內容）", pageTextUnchanged === 14, "訊息數 " + pageTextUnchanged);
 
   // 用設定頁改設定（擴充功能自己的頁面才有 chrome.storage）
   const opt = await openTab();

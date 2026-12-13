@@ -257,7 +257,8 @@ namespace MoodBuddy
                         var path = j["transcript_path"]?.GetValue<string>();
                         if (!string.IsNullOrEmpty(path)) tag = Moods.LastTag(Transcript.LastReplyText(path));
                     }
-                    return new MoodMessage { Mood = Moods.Normalize(tag), Event = ev, Reply = true };
+                    // 有讀到標籤才算「開口」；沒標籤的回覆只回到平常、不講話
+                    return new MoodMessage { Mood = Moods.Normalize(tag), Event = ev, Reply = Moods.Resolve(tag) != null };
                 default:
                     return null;
             }

@@ -55,6 +55,22 @@
     return last;
   }
 
+  // 頁面上（目前網址）一共有幾個標籤：變多了才算「新的」標籤
+  function countTags(text) {
+    if (!text || text.indexOf("{{") < 0) return 0;
+    let n = 0;
+    TAG_RE.lastIndex = 0;
+    while (TAG_RE.exec(text)) n++;
+    return n;
+  }
+  let tagCount = 0, tagBaselineUntil = 0;
+  function isNewTag() {
+    const n = countTags(collectText(document.body));
+    const fresh = n > tagCount && Date.now() >= tagBaselineUntil;
+    tagCount = n;
+    return fresh;
+  }
+
   function normalizeMood(name) {
     return M.resolve(name) || M.FALLBACK; // 中文或英文名都可以；不認識的名字 → 平常
   }
@@ -164,13 +180,20 @@
     }
   }
 
+  // 只有讀到「新的」表情標籤才開口：開口至少 TALK_MIN 毫秒，文字還在出來就一直講。
+  // 文字在動但沒有新標籤 → 不開口。
+  const TALK_MIN = 1800;
+  let talkUntil = 0;
   function noteTextActivity() {
     scheduleIdle(); // 有文字在動 → 醒來、重新計時
-    if (!settings.talk || !imgEl) return;
     lastTextActivity = Date.now();
+  }
+  function startTalking() {
+    if (!settings.talk || !imgEl) return;
+    talkUntil = Date.now() + TALK_MIN;
     if (talkTimer) return;
     talkTimer = setInterval(() => {
-      if (!imgEl || Date.now() - lastTextActivity > 600) {
+      if (!imgEl || (Date.now() > talkUntil && Date.now() - lastTextActivity > 600)) {
         clearInterval(talkTimer);
         talkTimer = null;
         setFrame(false);
@@ -369,6 +392,9 @@
     if (k === curKey) return;
     curKey = k;
     hiddenByUser = false;
+    // 換頁後 1.5 秒內載進來的是舊對話的標籤，只記數量、不開口
+    tagCount = 0;
+    tagBaselineUntil = Date.now() + 1500;
     // 不沿用上一個網址（上一段對話）的表情；新內容進來時監看會找到新的標籤
     currentMood = M.FALLBACK;
     clearTimeout(calmTimer);
@@ -419,6 +445,7 @@
 
   function foundTag(rawName) {
     checkUrlChange();
+    if (isNewTag()) startTalking();
     const mood = normalizeMood(rawName);
     if (mood !== currentMood || idleState) {
       currentMood = mood;
@@ -437,7 +464,9 @@
   function startWatching() {
     if (observer) return;
     // 先看一次頁面上已有的文字
-    const name = lastTagIn(collectText(document.body));
+    const pageText = collectText(document.body);
+    const name = lastTagIn(pageText);
+    tagCount = countTags(pageText); // 已經在頁面上的標籤不算新的
     currentMood = name ? normalizeMood(name) : M.FALLBACK;
     if (name) lockCurrentUrl();
     scheduleCalm();

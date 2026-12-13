@@ -52,6 +52,9 @@ var st1 = Hook.Decide(J(new { hook_event_name = "Stop", last_assistant_message =
 Check("回覆完→用 last_assistant_message 的標籤", st1?.Mood == "送達收件" && st1.Reply);
 Check("回覆完、沒給訊息→讀對話紀錄", Hook.Decide(J(new { hook_event_name = "Stop", transcript_path = tr }))?.Mood == "得意");
 Check("回覆完、英文標籤 {{Smug}} → 得意", Hook.Decide(J(new { hook_event_name = "Stop", last_assistant_message = "Done {{Smug}}" }))?.Mood == "得意");
+Check("回覆完、有標籤 → 要開口", Hook.Decide(J(new { hook_event_name = "Stop", last_assistant_message = "好 {{開心}}" }))?.Reply == true);
+Check("回覆完、沒有標籤 → 不開口", Hook.Decide(J(new { hook_event_name = "Stop", last_assistant_message = "好了" }))?.Reply == false);
+Check("回覆完、不認識的標籤 → 不開口", Hook.Decide(J(new { hook_event_name = "Stop", last_assistant_message = "好 {{亂寫}}" }))?.Reply == false);
 Check("回覆完、沒有標籤→平常", Hook.Decide(J(new { hook_event_name = "Stop", last_assistant_message = "沒標籤" }))?.Mood == "平常");
 Check("其它事件不換表情", Hook.Decide(J(new { hook_event_name = "PreToolUse" })) == null);
 Check("壞掉的 JSON 不當機", Hook.Decide("{壞掉") == null);
