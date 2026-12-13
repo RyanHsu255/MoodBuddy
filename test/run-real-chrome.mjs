@@ -404,6 +404,20 @@ try {
   await evalIn(opt.sessionId, `chrome.storage.local.set({ lockedUrls: {} })`);
   await sleep(800);
 
+  // 外掛被重新載入（↻ 或自動更新）：已開的分頁不能顯示「缺少圖片」，要自己收掉；重新整理分頁後恢復
+  await send("Page.reload", {}, S);
+  await sleep(2500);
+  check("重新載入外掛前：角色在", !!(await overlay(S)));
+  await send("Extensions.loadUnpacked", { path: extCopy }); // 同一個資料夾再載入一次＝按 ↻
+  await sleep(3500);
+  o = await overlay(S);
+  const ph = await evalIn(S, `document.documentElement.innerHTML.includes("缺少圖片")`);
+  check("重新載入外掛後：舊分頁的角色自己收掉，沒有「缺少圖片」", !o && !ph, JSON.stringify(o));
+  await send("Page.reload", {}, S);
+  await sleep(3000);
+  o = await overlay(S);
+  check("重新整理分頁 → 新版角色回來，圖正常", o && o.stage === "main", JSON.stringify(o));
+
   // 網路：這個分頁所有請求
   const reqs = events.filter((e) => e.method === "Network.requestWillBeSent" && e.sessionId === S).map((e) => e.params.request.url);
   const foreign = reqs.filter((u) => !u.startsWith(new URL(pageUrl).origin) && !u.startsWith("chrome-extension://") && !u.startsWith("data:"));

@@ -76,6 +76,26 @@
   }
 
   // ---------- 圖層 ----------
+  // ---------- 外掛被重新載入／更新後 ----------
+  // 已開著的分頁裡，舊的 content script 還在跑，但已經跟外掛斷線（讀不到圖片）。
+  // 發現斷線就把角色收掉、停止一切，不顯示「缺少圖片」；重新整理分頁就會載入新版。
+  let retired = false;
+  function contextAlive() {
+    try { return !!(chrome.runtime && chrome.runtime.id); } catch (e) { return false; }
+  }
+  function retireIfDead() {
+    if (retired) return true;
+    if (contextAlive()) return false;
+    retired = true;
+    try { stopWatching(); } catch (e) {}
+    try { stopIdleMouth(); } catch (e) {}
+    clearInterval(aliveTimer);
+    if (host) host.remove();
+    host = null; imgEl = null; boxEl = null;
+    return true;
+  }
+  const aliveTimer = setInterval(retireIfDead, 2000);
+
   function imageUrl(name) {
     try { return chrome.runtime.getURL("images/" + encodeURIComponent(name) + ".png"); }
     catch (e) { return ""; } // 擴充功能被重新載入後，舊的 content script 會失去 chrome.runtime
@@ -93,7 +113,7 @@
   }
 
   function setImage(name) {
-    if (!imgEl) return;
+    if (retireIfDead() || !imgEl) return;
     imgEl.alt = name;
     imgEl.title = name;
     imgEl.dataset.mood = name;
@@ -145,6 +165,7 @@
   }
 
   function setFrame(open) {
+    if (retireIfDead()) return;
     const mood = shownMood();
     if (!mood) return;
     const openName = openFile.get(mood);
@@ -248,6 +269,7 @@
   }
 
   function onImgError() {
+    if (retireIfDead() || !imgEl) return;
     if (imgEl.dataset.frame === "open") {
       // _open 圖讀不到：當作沒有，回到閉嘴
       openFile.set(shownMood(), null);
