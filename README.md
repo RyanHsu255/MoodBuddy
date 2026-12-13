@@ -40,8 +40,9 @@ After changing code or images, click reload (↻) in `chrome://extensions`, then
 
 ### Firefox
 
-- 到 [Releases](../../releases) 下載經 Mozilla 簽署的 `.xpi`，拖進 Firefox 視窗按「新增」即可永久安裝（不會自動更新，新版要再下載一次）。
-  Download the Mozilla-signed `.xpi` from [Releases](../../releases) and drag it into a Firefox window → **Add**. It stays installed (no auto-update; download new versions manually).
+- 從 Firefox 附加元件網站安裝（會自動更新）· Install from Firefox Add-ons (auto-updates)：
+  https://addons.mozilla.org/firefox/addon/moodbuddy-for-claude-duet/
+  （Mozilla 審核中，通過後才打得開 · under review; the page opens once approved）
 - 從原始碼試用：先產生 Firefox 版（見下方），到 `about:debugging#/runtime/this-firefox` →「載入暫用附加元件」→ 選 `firefox/manifest.json`。關掉 Firefox 就會被移除。
   To try from source: build the Firefox version (below), open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → pick `firefox/manifest.json`. It is removed when Firefox closes.
 
